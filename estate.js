@@ -2,7 +2,7 @@
 // Buildings share room records through buildingId; footprints never contain room data.
 const RoomoryEstate = (() => {
   const shapes = { rectangle: [[0,0,1,1]], l: [[0,0,.5,1],[.5,.5,.5,.5]], t: [[0,0,1,.4],[.35,.4,.3,.6]], u: [[0,0,.3,1],[.7,0,.3,1],[.3,.65,.4,.35]], ellipse:[[0,0,1,1]],semicircle:[[0,0,1,1]],rounded:[[0,0,1,1]],hexagon:[[0,0,1,1]],octagon:[[0,0,1,1]] };
-  const defaults = () => ({ plot: { width: 30, depth: 24 }, trees:[], buildings: [{ id: 'main-house', name: 'Мой дом', kind: 'house', shape: 'rectangle', x: 3, y: 3, width: 12, depth: 10, rotation: 0 }] });
+  const defaults = () => ({ plot: { width: 30, depth: 24 }, trees:[], buildings: [{ id: 'main-house', name: 'Мой дом', kind: 'house', shape: 'rectangle', x: 3, y: 3, width: 12, depth: 10, rotation: 0, floors: [1] }] });
   function parameters(b) { return { c: b.shape === 't' ? .3 : b.shape === 'u' ? .3 : .5, d: b.shape === 't' ? .4 : b.shape === 'u' ? .35 : .5, e: .3, ...b.shapeParams }; }
   function rectangles(b) {
     const {c,d,e} = parameters(b);
@@ -83,6 +83,38 @@ const RoomoryEstate = (() => {
     }
     return result;
   }
+  function placeRoom(room, building, occupied) {
+    const base = canonical(building);
+    const width = room.width / base.width;
+    const depth = room.depth / base.depth;
+    if (width > 1 + 1e-8 || depth > 1 + 1e-8) return null;
+
+    const xs = new Set([0, Math.max(0, 1 - width)]);
+    const ys = new Set([0, Math.max(0, 1 - depth)]);
+    const curved = isCurved(building);
+    const areas = curved ? initialRooms(building) : parts({ ...base, width: 1, depth: 1 });
+    for (const area of [...areas, ...occupied]) {
+      for (const edge of [area.x, area.x + area.width]) {
+        xs.add(edge); xs.add(edge - width);
+      }
+      for (const edge of [area.y, area.y + area.depth]) {
+        ys.add(edge); ys.add(edge - depth);
+      }
+    }
+    if (curved) {
+      xs.add((1 - width) / 2);
+      ys.add((1 - depth) / 2);
+    }
+    const sortCoordinates = values => [...values].filter(v => v >= 0).sort((a, b) => a - b);
+    const columns = sortCoordinates(xs);
+    for (const y of sortCoordinates(ys)) {
+      for (const x of columns) {
+        const rect = { x, y, width, depth };
+        if (roomRectValid(rect, building, occupied)) return rect;
+      }
+    }
+    return null;
+  }
   function centered(b, plot, buildings,trees=[]) {
     if (!Number.isFinite(b.width) || !Number.isFinite(b.depth) || b.width > plot.width || b.depth > plot.depth) return null;
     const cx = (plot.width-b.width)/2, cy = (plot.depth-b.depth)/2;
@@ -99,6 +131,6 @@ const RoomoryEstate = (() => {
     for(const point of points){const next={...b,...point};if(valid(next,plot,buildings,trees))return next;}
     return null;
   }
-  return { isCurved,outline,clip,validTree,treeBuilding,defaults, shapes, parameters, validParameters, parts, valid, centered, canonical, rotateRect, splitRoomRect, roomRectValid, initialRooms };
+  return { isCurved,outline,clip,validTree,treeBuilding,defaults, shapes, parameters, validParameters, parts, valid, centered, canonical, rotateRect, splitRoomRect, roomRectValid, initialRooms, placeRoom };
 })();
 if (typeof module !== 'undefined') module.exports = RoomoryEstate;

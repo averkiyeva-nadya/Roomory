@@ -82,3 +82,49 @@ test('measured room cuts follow the visible left/top edge at every rotation',()=
   assert.equal(estate.splitRoomRect(rect,b,axis,0),null);assert.equal(estate.splitRoomRect(rect,b,axis,999),null);assert.equal(estate.splitRoomRect(rect,b,axis,NaN),null);
  }
 });
+
+test('old rooms get positions on the first floor without resizing or moving existing plans', () => {
+  const room = { id: 'legacy', name: 'Кладовая', width: 4, depth: 3, furniture: [] };
+  const existing = { ...room, id: 'existing', buildingRect: { x: 0, y: 0, width: 4 / 12, depth: 3 / 10 } };
+  const large = { ...room, id: 'large', width: 20 };
+  const draft = { ...room, id: 'draft', floor: 1 };
+  const input = { version: 1, rooms: [room, existing, large, draft] };
+  const [placed, unchanged, oversized, unplaced] = data.validate(input).rooms;
+  assert.equal(placed.floor, 1);
+  assert.equal(placed.width, room.width);
+  assert.equal(placed.depth, room.depth);
+  assert.deepEqual(placed.buildingRect, { x: 4 / 12, y: 0, width: 4 / 12, depth: 3 / 10 });
+  assert.deepEqual(unchanged.buildingRect, existing.buildingRect);
+  assert.equal(oversized.buildingRect, undefined);
+  assert.equal(unplaced.buildingRect, undefined);
+  assert.equal(room.buildingRect, undefined);
+});
+
+test('floors allow the same positions in one building and persist on restore', () => {
+  const project = { version: 1, ...estate.defaults(), roomId: null, activeFloor: 2 };
+  project.buildings[0].floors = [2, 1, 3];
+  const room = { id: 'ground', name: 'Кладовая', width: 6, depth: 5, floor: 1, furniture: [],
+    buildingRect: { x: 0, y: 0, width: .5, depth: .5 } };
+  project.rooms = [room, { ...room, id: 'upstairs', floor: 2 }];
+  const saved = data.validate(project);
+  assert.deepEqual(saved.buildings[0].floors, [1, 2, 3]);
+  assert.equal(saved.activeFloor, 2);
+  assert.equal(saved.roomId, null);
+  assert.deepEqual(data.parse(JSON.stringify(saved)), saved);
+  assert.equal(data.validate({ ...project, roomId: 'upstairs' }).roomId, 'upstairs');
+  assert.throws(() => data.validate({ ...project, rooms: [room, { ...room, id: 'overlap' }] }), /пересекаются/);
+  assert.throws(() => data.validate({ ...project, rooms: [{ ...room, floor: 42 }] }), /этаж не найден/);
+  project.buildings[0].floors = [1, 2, 2];
+  assert.throws(() => data.validate(project), /список этажей/);
+});
+
+test('automatic placement stays inside rotated and irregular building contours', () => {
+  for (const shape of ['l', 't', 'u', 'ellipse', 'semicircle', 'rounded']) {
+    const b = building('shed', 0, 0, 8, 10, shape, 90);
+    const placed = estate.placeRoom({ width: 2, depth: 2 }, b, []);
+    assert.ok(estate.roomRectValid(placed, b), shape);
+    const next = estate.placeRoom({ width: 2, depth: 2 }, b, [placed]);
+    assert.ok(estate.roomRectValid(next, b, [placed]), shape);
+    assert.equal(estate.placeRoom({ width: 11, depth: 2 }, b, []), null);
+  }
+});

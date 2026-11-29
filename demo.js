@@ -16,7 +16,8 @@ const RoomoryDemo={
       "y": 3,
       "width": 12,
       "depth": 10,
-      "rotation": 0
+      "rotation": 0,
+      "floors": [1, 2]
     },
     {
       "id": "cozy-workshop",
@@ -90,6 +91,7 @@ const RoomoryDemo={
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
+      "floor": 1,
       "buildingRect": {
         "x": 0,
         "y": 0,
@@ -232,8 +234,9 @@ const RoomoryDemo={
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
+      "floor": 2,
       "buildingRect": {
-        "x": 0.5,
+        "x": 0,
         "y": 0,
         "width": 0.5,
         "depth": 0.5
@@ -362,9 +365,10 @@ const RoomoryDemo={
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
+      "floor": 2,
       "buildingRect": {
-        "x": 0,
-        "y": 0.5,
+        "x": 0.5,
+        "y": 0,
         "width": 0.5,
         "depth": 0.5
       },
@@ -496,9 +500,10 @@ const RoomoryDemo={
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
+      "floor": 1,
       "buildingRect": {
         "x": 0.5,
-        "y": 0.5,
+        "y": 0,
         "width": 0.5,
         "depth": 0.5
       },
