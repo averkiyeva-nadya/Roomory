@@ -18,6 +18,20 @@ test('validation copies input and migrates older sections without mutating origi
   assert.equal(result.rooms[0].furniture[0].sections.at(-1).system, true);
   assert.notEqual(result.rooms, input.rooms);
 });
+test('the last storage section survives backup and must belong to its furniture', () => {
+  const input = fixture();
+  const furniture = input.rooms[0].furniture[0];
+  furniture.lastSectionId = 's';
+  furniture.sections[0].name = 'Верхняя полка';
+  const saved = data.parse(JSON.stringify(input), true);
+  assert.equal(saved.rooms[0].furniture[0].lastSectionId, 's');
+  const other = { ...structuredClone(furniture), id: 'other', lastSectionId: 's',
+    sections: [{ id: 'other-section', name: 'Ящик', items: [] }] };
+  input.rooms[0].furniture.push(other);
+  const restored = data.validate(input);
+  assert.equal(restored.rooms[0].furniture[1].lastSectionId, undefined);
+  assert.equal(restored.rooms[0].furniture[0].sections[0].name, 'Верхняя полка');
+});
 test('rejects duplicates at room, furniture, section and item level', () => {
   for (const level of ['room', 'furniture', 'section', 'item']) {
     const input = fixture(); const r = input.rooms[0], f = r.furniture[0], s = f.sections[0];

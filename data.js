@@ -117,6 +117,9 @@ const RoomoryData = (() => {
         }
         // Keep the unassigned section last, as expected by the content editor.
         item.sections.sort((a, b) => Number(Boolean(a.system)) - Number(Boolean(b.system)));
+        if (item.sections.some(section => section.id === f.lastSectionId)) {
+          item.lastSectionId = f.lastSectionId;
+        }
         return item;
       });
       return result;

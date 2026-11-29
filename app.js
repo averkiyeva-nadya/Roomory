@@ -115,6 +115,28 @@ function ensureSections(furniture) {
   furniture.sections.forEach(section => { if (!section.id) section.id = `section-${crypto.randomUUID()}`; });
   if (!furniture.sections.some(section => section.system === true)) furniture.sections.push({ id: `section-${crypto.randomUUID()}`, name: 'Без отдельной полки', system: true, items: [] });
 }
+function preferredSection(furniture) {
+  return furniture.sections.find(section => section.id === furniture.lastSectionId)
+    ?? furniture.sections.find(section => section.system);
+}
+const quickAdd = document.querySelector('#quick-add');
+const quickName = document.querySelector('#quick-name');
+const quickSection = document.querySelector('#quick-section');
+const quickError = document.querySelector('#quick-error');
+let quickFurniture = null;
+function renderQuickAdd(furniture) {
+  quickAdd.hidden = !furniture;
+  if (quickFurniture !== furniture) {
+    quickFurniture = furniture;
+    quickName.value = '';
+    quickError.textContent = '';
+  }
+  if (!furniture) return;
+  const draftSectionId = quickName.value ? quickSection.value : '';
+  quickSection.replaceChildren(...furniture.sections.map(section => new Option(section.name, section.id)));
+  const section = furniture.sections.find(section => section.id === draftSectionId) ?? preferredSection(furniture);
+  quickSection.value = section.id;
+}
 function renderPlan() {
   const plan = document.querySelector('#floor-plan');
   plan.style.clipPath=room.cut?RG.clip(room):'';
@@ -180,7 +202,7 @@ function renderDetails() {
   detailsPanel.setAttribute('aria-label', furniture ? `Содержимое: ${furniture.name}` : 'Содержимое мебели');
   detailsPanel.classList.toggle('has-no-selection', !furniture);
   document.querySelector('#empty-details').hidden = Boolean(furniture);
-  if (!furniture) return;
+  if (!furniture) { renderQuickAdd(null); return; }
   const moving = movingId === furniture.id;
   document.querySelector('.plan-footer>span:last-child').textContent=moving?'Перемещайте мебель. Когда закончите, нажмите «Зафиксировать».':'Для перемещения нажмите «Переместить» в панели предмета';
   document.querySelector('#toggle-move').textContent = moving ? 'Зафиксировать' : 'Переместить';
@@ -227,6 +249,7 @@ function renderDetails() {
     document.querySelector('#furniture-illustration').innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="#91a080" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${furniture.type==='bed'?`<g transform="rotate(${furniture.rotation} 50 50)">${drawing}</g>`:drawing}</svg>`;
   }
   ensureSections(furniture);
+  renderQuickAdd(furniture);
   const contents = document.querySelector('#contents');
   contents.replaceChildren();
   if (!count) {
@@ -619,13 +642,46 @@ let contentTarget = null;
 let contentSection = null;
 let contentFurniture = null;
 let locationChoices = [];
+const surpriseName = /шл[еэё]пк/iu;
+function createStoredItem(furniture, section, name, quantity = 1, note = '') {
+  if (section.items.length >= limits.itemsPerSection) {
+    return `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`;
+  }
+  if (RoomoryData.summary({ rooms }).items >= limits.itemsPerProject) {
+    return `В проекте может быть не более ${limits.itemsPerProject} записей вещей.`;
+  }
+  section.items.push({ id: `item-${crypto.randomUUID()}`, name, quantity, note, icon: '▣' });
+  furniture.lastSectionId = section.id;
+  return '';
+}
+quickAdd.addEventListener('submit', event => {
+  event.preventDefault();
+  const furniture = currentFurniture();
+  if (!furniture) return;
+  const name = quickName.value.trim();
+  if (!name || name.length > 80) {
+    quickError.textContent = 'Введите название вещи от 1 до 80 символов.';
+    quickName.focus();
+    return;
+  }
+  const section = furniture.sections.find(section => section.id === quickSection.value);
+  if (!section) { quickError.textContent = 'Выберите место хранения.'; return; }
+  quickError.textContent = createStoredItem(furniture, section, name);
+  if (quickError.textContent) return;
+  quickName.value = '';
+  commit(`Вещь «${name}» добавлена в «${section.name}».`);
+  quickName.focus({ preventScroll: true });
+  if (surpriseName.test(name.normalize('NFKC'))) showGenius();
+});
+quickName.addEventListener('input', () => { quickError.textContent = ''; });
+quickSection.addEventListener('change', () => { quickError.textContent = ''; });
 function openContent(mode, target = null, section = null) {
-  contentMode = mode; contentTarget = target; contentSection = section; contentFurniture = currentFurniture();
+  contentMode = mode; contentTarget = target; contentSection = target ? section : null; contentFurniture = currentFurniture();
   if (!contentFurniture) return;
   ensureSections(contentFurniture);
   document.querySelector('#content-title').textContent = mode === 'section' ? (target ? 'Место хранения' : 'Новое место хранения') : (target ? 'Редактировать вещь' : 'Новая вещь');
   document.querySelector('#content-description').textContent = mode === 'section' ? 'Полка, ящик или отделение. При удалении места вещи останутся в этой мебели без отдельной полки.' : 'Выберите место в любой постройке. Чтобы переместить вещь, поменяйте место хранения и сохраните.';
-  document.querySelector('#content-name').value = target?.name || '';
+  document.querySelector('#content-name').value = target?.name ?? (mode === 'item' ? quickName.value : '');
   document.querySelector('#content-name').maxLength = mode === 'section' ? 60 : 80;
   document.querySelector('#item-fields').hidden = mode === 'section';
   document.querySelector('#content-quantity').value = target?.quantity || 1;
@@ -633,12 +689,13 @@ function openContent(mode, target = null, section = null) {
   document.querySelector('#remove-content').hidden = !target;
   document.querySelector('#content-error').textContent = '';
   const select = document.querySelector('#content-location'); select.replaceChildren(); locationChoices = [];
-  rooms.forEach(candidateRoom => candidateRoom.furniture.forEach(f => {
+  const initialSection = mode === 'item' ? section ?? preferredSection(contentFurniture) : null;
+  if (mode === 'item') rooms.forEach(candidateRoom => candidateRoom.furniture.forEach(f => {
     ensureSections(f);
     f.sections.forEach(candidateSection => {
       const option = element('option', '', `${roomPath(candidateRoom)} → ${f.name} → ${candidateSection.name}`);
       option.value = String(locationChoices.length);
-      option.selected = f === contentFurniture && (section ? candidateSection === section : candidateSection.system === true);
+      option.selected = candidateSection === initialSection;
       locationChoices.push({ room: candidateRoom, furniture: f, section: candidateSection }); select.append(option);
     });
   }));
@@ -646,12 +703,15 @@ function openContent(mode, target = null, section = null) {
 }
 for (const id of ['close-content', 'cancel-content']) document.querySelector(`#${id}`).addEventListener('click', () => contentDialog.close());
 document.querySelector('#add-section').addEventListener('click', () => openContent('section'));
-document.querySelector('#add-item').addEventListener('click', () => openContent('item'));
+document.querySelector('#add-item').addEventListener('click', () => {
+  openContent('item', null, quickFurniture?.sections.find(section => section.id === quickSection.value));
+});
 document.querySelector('#content-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = document.querySelector('#content-name').value.trim();
   const error = document.querySelector('#content-error');
-  const surprise = contentMode === 'item' && /шл[еэё]пк/iu.test(name.normalize('NFKC')) && (!contentTarget || !/шл[еэё]пк/iu.test(contentTarget.name.normalize('NFKC')));
+  const surprise = contentMode === 'item' && surpriseName.test(name.normalize('NFKC')) &&
+    (!contentTarget || !surpriseName.test(contentTarget.name.normalize('NFKC')));
   const max = contentMode === 'section' ? 60 : 80;
   if (!name || name.length > max) { error.textContent = `Введите название от 1 до ${max} символов.`; return; }
   if (contentMode === 'section') {
@@ -668,19 +728,21 @@ document.querySelector('#content-form').addEventListener('submit', event => {
     if (note.length > 1000) { error.textContent = 'Заметка должна быть не длиннее 1000 символов.'; return; }
     const location = locationChoices[Number(document.querySelector('#content-location').value)];
     if (!location) { error.textContent = 'Выберите место хранения.'; return; }
-    if (location.section !== contentSection && location.section.items.length >= limits.itemsPerSection) {
-      error.textContent = `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`; return;
-    }
-    if (!contentTarget && RoomoryData.summary({ rooms }).items >= limits.itemsPerProject) {
-      error.textContent = `В проекте может быть не более ${limits.itemsPerProject} записей вещей.`; return;
-    }
     if (contentTarget) {
+      if (location.section !== contentSection && location.section.items.length >= limits.itemsPerSection) {
+        error.textContent = `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`; return;
+      }
       Object.assign(contentTarget, { name, quantity, note });
       if (location.section !== contentSection) {
         contentSection.items.splice(contentSection.items.indexOf(contentTarget), 1);
         location.section.items.push(contentTarget);
       }
-    } else location.section.items.push({ id: `item-${crypto.randomUUID()}`, name, quantity, note, icon: '▣' });
+    } else {
+      error.textContent = createStoredItem(location.furniture, location.section, name, quantity, note);
+      if (error.textContent) return;
+      quickName.value = '';
+      quickError.textContent = '';
+    }
     setActiveRoom(location.room); plotOpen = false; selectedId = location.furniture.id; homeOpen = false;
     if (location.furniture.wall) { activeWall = location.furniture.wall; viewMode = 'wall'; } else viewMode = 'top';
   }
@@ -700,6 +762,7 @@ document.querySelector('#remove-content').addEventListener('click', () => {
     askDeletion(`Убрать место «${target.name}»?`, `Все записи (${target.items.length}) будут перенесены в «Без отдельной полки» внутри этой же мебели. Содержимое не удаляется.`, () => {
       unassigned.items.push(...target.items);
       f.sections.splice(f.sections.indexOf(target), 1);
+      if (f.lastSectionId === target.id) delete f.lastSectionId;
       commit('Место хранения удалено. Все вещи сохранены без отдельной полки.');
     });
   } else {

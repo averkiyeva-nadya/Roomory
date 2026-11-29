@@ -24,3 +24,13 @@ button.primary-button,#new-furniture,#toggle-move[aria-pressed="true"],.editor-t
 
 /* Warm navigation and a clear primary content action. */
 .sidebar{background:#f5efdf;border-color:#e5dcc6}.sidebar .home-name:hover,.room-tab:hover{background:#eee5d2}.sidebar .home-name[aria-pressed="true"],.room-tab[aria-current]{background:#e7dec8}.sidebar-add-room{background:#fffaf0;border-color:#dfd5bf}.sidebar-add-room:hover{background:#eee5d2}.sidebar .version{border-color:#e0d6c0}.room-tab small,.room-tab[aria-current] small{color:#817e6a}.home-label,.rooms-heading{color:#87846e}.content-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.content-toolbar #add-item{order:-1;flex:1 0 100%;min-height:48px;font-size:15px;font-weight:650;border-radius:12px;padding:13px 20px;background:#667b50;border-color:#667b50;color:#fffdf4;box-shadow:none}.content-toolbar #add-item:hover{background:#596e44;border-color:#596e44}.content-toolbar #add-section{font-size:11px;background:transparent;border-color:transparent;padding:7px 0;color:#7b7f67}@media(max-width:800px){.sidebar{background:#f5efdf;border-bottom-color:#e5dcc6}.room-tab[aria-current]{background:#e7dec8}.sidebar-add-room{background:#fffaf0;color:#778369}.content-toolbar #add-item{min-height:50px}}
+
+#quick-add{display:grid;gap:5px;margin:0 0 16px}
+#quick-add[hidden],#quick-error:empty{display:none}
+#quick-add label{font-size:12px;font-weight:600;color:#48513b}
+#quick-add input,#quick-add select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:7px 9px;border:1px solid #c8c0a6;border-radius:8px;background:#fffdf5;color:#302f26;font:inherit;font-size:16px}
+.quick-add-destination{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;margin-top:3px;align-items:end}
+.quick-add-destination label{grid-column:1/-1}
+#quick-add button[type=submit]{min-height:42px;padding:7px 10px;border:1px solid #596d48;font:inherit;font-size:13px;font-weight:600}
+#quick-add #add-item{justify-self:start;padding:4px 0;border:0;background:transparent;color:#465d37;font:inherit;font-size:12px;text-decoration:underline;box-shadow:none}
+#quick-error{margin:2px 0;color:#923d2d;font-size:12px}
