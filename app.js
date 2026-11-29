@@ -343,7 +343,7 @@ search.addEventListener('keydown', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') results.hidden = true;
-  if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('#editor-dialog').open && !document.querySelector('#content-dialog').open && !document.querySelector('#import-dialog').open && !document.querySelector('#genius-dialog').open && !document.querySelector('#estate-dialog').open && !document.querySelector('#start-project-dialog').open) { event.preventDefault(); search.focus(); }
+  if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('#editor-dialog').open && !document.querySelector('#content-dialog').open && !document.querySelector('#import-dialog').open && !document.querySelector('#genius-dialog').open && !document.querySelector('#estate-dialog').open && !document.querySelector('#start-project-dialog').open && !document.querySelector('#account-dialog').open) { event.preventDefault(); search.focus(); }
 });
 document.addEventListener('click', event => { if (!event.target.closest('.search-section')) results.hidden = true; });
 function selectRoom(id) {
@@ -794,6 +794,16 @@ const importDialog = document.querySelector('#import-dialog');
 const importFile = document.querySelector('#import-file');
 let pendingImport = null;
 let importGeneration = 0;
+function previewProjectReplacement(project, source, title = 'Восстановить резервную копию?') {
+  pendingImport = project;
+  const count = RoomoryData.summary(project);
+  document.querySelector('#import-title').textContent = title;
+  document.querySelector('#import-summary').textContent =
+    `${source} · Участок ${format(project.plot.width)} × ${format(project.plot.depth)} м · Построек ${project.buildings.length} · Комнат ${count.rooms} · Мебели ${count.furniture} · Вещей ${count.items}`;
+  document.querySelector('#import-error').textContent = '';
+  importDialog.showModal();
+  document.querySelector('#cancel-import').focus();
+}
 for (const id of ['export-project', 'export-before-import']) document.querySelector(`#${id}`).addEventListener('click', exportProject);
 document.querySelector('#import-project').addEventListener('click', () => { importFile.value = ''; importFile.click(); });
 importFile.addEventListener('change', async () => {
@@ -804,12 +814,8 @@ importFile.addEventListener('change', async () => {
     if (file.size > RoomoryData.MAX_BYTES) throw new Error('Файл слишком большой. Максимальный размер — 5 МБ.');
     const parsed = RoomoryData.parse(await file.text(), true);
     if (generation !== importGeneration) return;
-    pendingImport = parsed;
-    const count = RoomoryData.summary(parsed);
-    document.querySelector('#import-summary').textContent = `${file.name}: участок ${format(pendingImport.plot.width)} × ${format(pendingImport.plot.depth)} м, построек — ${pendingImport.buildings.length}, деревьев — ${pendingImport.trees.length}, комнат — ${count.rooms}, мебели — ${count.furniture}, записей вещей — ${count.items}. Файл проверен. После восстановления будет открыт выбранный в копии план.`;
-    document.querySelector('#import-error').textContent = '';
+    previewProjectReplacement(parsed, file.name);
     notify('Файл проверен. Подтвердите замену или отмените импорт.');
-    importDialog.showModal(); document.querySelector('#cancel-import').focus();
   } catch (error) { if (generation === importGeneration) notify(`Импорт отменён: ${error.message} Текущий проект не изменён.`); }
 });
 document.querySelector('#cancel-import').addEventListener('click', () => importDialog.close());
@@ -1485,6 +1491,7 @@ function openProjectStart(first=false){
   document.querySelector('#start-project-title').textContent=first?'Ваше пространство начинается здесь':'Создать новый проект?';
   document.querySelector('#start-project-description').textContent=first?'Создайте свои комнаты и участок с нуля или сначала посмотрите готовый пример.':'Текущие комнаты, мебель, вещи и постройки будут заменены пустым проектом. Сохраните резервную копию, если они вам нужны.';
   document.querySelector('#start-project-export').hidden=first;
+  document.querySelector('#start-account').hidden = !first;
   document.querySelector('#cancel-start-project').textContent=first?'Посмотреть пример':'Отмена';
   document.querySelector('#start-project-error').textContent='';startProjectDialog.showModal();document.querySelector('#confirm-start-project').focus();
 }
@@ -1597,6 +1604,7 @@ function appendDoor(container,r,d){
 
 if (isCozyDemo) {
   document.querySelector('.demo-badge').textContent = 'Демо · Уютный дом';
+  document.querySelector('#show-account').hidden = true;
   const link = document.querySelector('#demo-link');
   link.textContent = 'Мой проект';
   link.href = './';

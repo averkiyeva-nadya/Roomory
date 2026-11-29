@@ -34,3 +34,8 @@ button.primary-button,#new-furniture,#toggle-move[aria-pressed="true"],.editor-t
 #quick-add button[type=submit]{min-height:42px;padding:7px 10px;border:1px solid #596d48;font:inherit;font-size:13px;font-weight:600}
 #quick-add #add-item{justify-self:start;padding:4px 0;border:0;background:transparent;color:#465d37;font:inherit;font-size:12px;text-decoration:underline;box-shadow:none}
 #quick-error{margin:2px 0;color:#923d2d;font-size:12px}
+
+#account-dialog [hidden]{display:none}
+#account-dialog #account-copy{font-weight:600}
+#account-dialog .dialog-footer{justify-content:flex-start}
+#account-replacement{border-top:1px solid #ddceab;margin-top:16px;padding-top:12px}
