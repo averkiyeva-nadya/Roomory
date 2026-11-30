@@ -35,7 +35,53 @@ button.primary-button,#new-furniture,#toggle-move[aria-pressed="true"],.editor-t
 #quick-add #add-item{justify-self:start;padding:4px 0;border:0;background:transparent;color:#465d37;font:inherit;font-size:12px;text-decoration:underline;box-shadow:none}
 #quick-error{margin:2px 0;color:#923d2d;font-size:12px}
 
-#account-dialog [hidden]{display:none}
-#account-dialog #account-copy{font-weight:600}
-#account-dialog .dialog-footer{justify-content:flex-start}
-#account-replacement{border-top:1px solid #ddceab;margin-top:16px;padding-top:12px}
+#account-dialog {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 4vw, 25px);
+  overflow-wrap: anywhere;
+}
+#account-dialog [hidden], #account-status:empty { display: none; }
+#account-dialog .dialog-header { gap: 12px; }
+#close-account { width: 44px; min-height: 44px; }
+#account-auth { display: grid; gap: 16px; margin-top: 16px; }
+.account-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: #efe7d2;
+  border-radius: 12px;
+}
+#account-dialog button:not(#close-account) { min-height: 44px; font-size: 14px; }
+.account-mode button, #account-toggle-password, #account-submit {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+}
+.account-mode button { background: transparent; }
+.account-mode button[aria-pressed="true"], #account-toggle-password {
+  border-color: #d3c4a0;
+  background: #fffdf5;
+}
+.account-field { display: grid; gap: 6px; }
+.account-field label { font-weight: 600; }
+.account-field input {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #c8c0a6;
+  border-radius: 8px;
+  background: #fffdf5;
+  font-size: 16px;
+}
+.account-password-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.account-hint { margin: 0; color: #665b46; font-size: 12px; }
+#account-copy { font-weight: 600; }
+#account-dialog .dialog-footer { justify-content: flex-start; }
+#account-replacement { border-top: 1px solid #ddceab; margin-top: 16px; padding-top: 12px; }
+@media (max-width: 480px) {
+  #account-dialog .dialog-footer { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #show-account { min-height: 44px; }
+}

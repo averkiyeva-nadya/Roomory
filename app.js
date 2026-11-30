@@ -1062,7 +1062,7 @@ function animateNavigation() {
   if (routeKey === lastRouteKey) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (lastRouteKey !== null && !reduce) {
-    const targets = plotOpen ? ['#plot-illustration','#plot-workspace'] : homeOpen ? ['#home-illustration', '#home-overview'] : ['.page-heading', '.workspace-grid'];
+    const targets = plotOpen ? ['#plot-illustration','#plot-workspace'] : homeOpen ? ['#home-illustration', '#building-floor-overview', '#home-overview'] : ['.page-heading', '.workspace-grid'];
     targets.forEach((selector, index) => {
       const node = document.querySelector(selector);
       node.getAnimations().forEach(animation => animation.cancel());

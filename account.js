@@ -6,6 +6,9 @@
   const form = document.querySelector('#account-auth');
   const name = document.querySelector('#account-name');
   const password = document.querySelector('#account-password');
+  const passwordToggle = document.querySelector('#account-toggle-password');
+  const submit = document.querySelector('#account-submit');
+  const modeButtons = form.querySelectorAll('[data-auth-mode]');
   const projectPanel = document.querySelector('#account-project');
   const replacement = document.querySelector('#account-replacement');
   const load = document.querySelector('#account-open-project');
@@ -16,6 +19,32 @@
 
   let account = null;
   let busy = false;
+  let authMode = 'login';
+
+  function showPassword(visible) {
+    password.type = visible ? 'text' : 'password';
+    const label = visible ? 'Скрыть' : 'Показать';
+    passwordToggle.textContent = label;
+    passwordToggle.setAttribute('aria-label', `${label} пароль`);
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const registering = mode === 'register';
+    for (const button of modeButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.authMode === mode));
+    }
+    submit.textContent = registering ? 'Создать аккаунт' : 'Войти';
+    password.autocomplete = registering ? 'new-password' : 'current-password';
+    for (const input of [name, password]) {
+      const hint = document.getElementById(`${input.id}-hint`);
+      hint.hidden = !registering;
+      if (registering) input.setAttribute('aria-describedby', hint.id);
+      else input.removeAttribute('aria-describedby');
+    }
+    showPassword(false);
+    errorMessage.textContent = '';
+  }
 
   async function request(action, method = 'GET', body) {
     let response;
@@ -42,7 +71,7 @@
     form.hidden = !account || signedIn;
     projectPanel.hidden = !signedIn;
     status.textContent = signedIn ? `Вы вошли как ${account.username}.`
-      : account ? 'Вход и регистрация' : busy ? 'Проверяем аккаунт…' : '';
+      : !account && busy ? 'Проверяем аккаунт…' : '';
     if (signedIn) {
       copyInfo.textContent = account.revision
         ? `Копия обновлена ${new Date(account.updatedAt).toLocaleString('ru')}.`
@@ -70,6 +99,7 @@
     } finally {
       busy = false;
       render();
+      if (dialog.open && errorMessage.textContent) errorMessage.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
   }
 
@@ -77,23 +107,31 @@
     if (busy) return;
     account = null;
     replacement.hidden = true;
+    setAuthMode('login');
     dialog.showModal();
     await run(async () => { account = await request('account'); });
-    if (dialog.open && account && !account.username) name.focus();
+    if (dialog.open && account && !account.username && matchMedia('(pointer: fine)').matches) name.focus();
   });
   document.querySelector('#start-account').addEventListener('click', () => {
     startProjectDialog.close();
     openButton.click();
   });
   document.querySelector('#close-account').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { password.value = ''; });
+  dialog.addEventListener('close', () => {
+    password.value = '';
+    showPassword(false);
+  });
+  for (const button of modeButtons) {
+    button.addEventListener('click', () => setAuthMode(button.dataset.authMode));
+  }
+  passwordToggle.addEventListener('click', () => showPassword(password.type === 'password'));
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const action = event.submitter?.value === 'register' ? 'register' : 'login';
     await run(async () => {
-      account = await request(action, 'POST', { username: name.value, password: password.value });
+      account = await request(authMode, 'POST', { username: name.value, password: password.value });
       form.reset();
+      setAuthMode('login');
     });
     if (dialog.open && account?.username) (load.disabled ? save : load).focus();
   });

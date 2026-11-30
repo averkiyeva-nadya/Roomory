@@ -28,8 +28,9 @@
   <div class="plot-heading"><span class="estate-eyebrow">ПЛАН УЧАСТКА</span><button id="edit-plot" class="plot-resize-button" type="button">↔ Изменить размеры участка</button></div>
   <div class="plot-layout"><section class="plot-card"><div class="plot-plan-header"><span id="plot-dimensions"></span><span>Сетка 1 м</span></div><div id="plot-plan" aria-label="План участка"></div><p class="plot-hint">Выберите постройку, чтобы открыть её комнаты. Расположение меняется через кнопку «Переместить».</p></section><aside class="plot-panel"><h2>Постройки</h2><button id="new-building" class="primary-button" type="button">＋ Добавить постройку</button><div id="plot-building-list"></div><h2 class="trees-heading">Сад и отдых</h2><button id="new-tree" class="primary-button" type="button">＋ Добавить дерево</button><button id="new-bench" class="primary-button" type="button">＋ Добавить лавочку</button><button id="new-outdoor-table" class="primary-button" type="button">＋ Добавить уличный стол</button><div id="plot-tree-list"></div></aside></div>
 </section>
-    <div class="editor-toolbar"><button id="edit-room" type="button">Параметры комнаты</button><button id="new-furniture" type="button" class="primary-button">＋ Мебель</button></div><p id="editor-status" class="editor-status" role="status"></p><section id="building-floor-overview" hidden aria-label="Комнаты постройки на плане"></section>
+    <div class="editor-toolbar"><button id="edit-room" type="button">Параметры комнаты</button><button id="new-furniture" type="button" class="primary-button">＋ Мебель</button></div><p id="editor-status" class="editor-status" role="status"></p>
     <figure id="home-illustration" class="home-illustration home-hero" hidden><img src="assets/hobbit-home.png" alt="Уютный домик в зелёном холме: круглая дверь, сад и большое дерево над крышей" width="1536" height="512"><figcaption><h1>Мой дом</h1><p id="home-summary"></p></figcaption></figure>
+    <section id="building-floor-overview" hidden aria-label="Комнаты постройки на плане"></section>
     <section id="home-overview" hidden aria-label="Обзор дома"></section><div class="room-toolbar"><div class="view-switch" role="group" aria-label="Ракурс"><button id="view-top" type="button" aria-pressed="true">▦ Сверху</button><button id="view-wall" type="button" aria-pressed="false">▥ Проработать стену</button></div><span id="room-stats"></span></div><div class="workspace-grid"><section class="plan-card" aria-labelledby="room-title"><div class="card-header"><div><h2 id="room-title">Спальня <span>01</span></h2><p>Вид сверху · 5 × 4 м</p></div><span class="scale-label">Сетка 0,5 м</span></div>
       <div id="wall-tools" class="wall-tools" hidden><div id="wall-tabs" role="group" aria-label="Выбор стены"></div><button id="add-wall-shelf" type="button">＋ Настенная полка</button></div><section id="wall-workspace" hidden><div class="wall-layout"><div class="wall-elevation-wrap"><div class="wall-scale"><span id="wall-dimensions"></span><span>Высота от пола ↑</span></div><div id="wall-elevation" aria-label="Развёртка стены"></div><div class="wall-floor-label">Пол · 0 м</div><p id="wall-empty" class="wall-empty" hidden>На этой стене пока нет мебели. Добавьте полку или привяжите выбранный предмет.</p></div><div class="wall-context"><span class="mini-caption">СВЯЗЬ С ПЛАНОМ</span><div id="wall-minimap"></div><p id="wall-direction"></p><button id="attach-selected" type="button">Привязать выбранную мебель</button></div></div></section><div class="plan-stage"><div class="dimension dimension-top"><span>5 м</span></div><div class="dimension dimension-left"><span>4 м</span></div><div id="floor-plan" class="floor-plan" aria-label="План спальни. Выберите мебель"><div class="door" aria-hidden="true"></div><div class="rug" aria-hidden="true"></div></div><div id="empty-room" class="empty-room" hidden><span>⌂</span><h3>Нет мебели</h3><p>Разместите первый предмет мебели — укажите название и размеры, затем передвиньте его на плане.</p><button id="back-to-bedroom" type="button">Добавить мебель ＋</button></div><span class="plan-north" aria-hidden="true">↑<small>С</small></span></div>
       <div class="plan-footer"><span><i></i> Выбрано на плане</span><span>Для перемещения нажмите «Переместить» в панели предмета</span></div>
@@ -72,13 +73,24 @@
   </div>
   <p id="account-status" role="status"></p>
   <form id="account-auth" hidden>
-    <label>Логин<input id="account-name" required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-    <label>Пароль<input id="account-password" required type="password" minlength="15" maxlength="128" autocomplete="current-password"></label>
-    <p>Для регистрации придумайте логин и пароль от 15 символов.</p>
-    <div class="dialog-footer">
-      <button type="submit" value="login" class="primary-button">Войти</button>
-      <button type="submit" value="register">Создать аккаунт</button>
+    <div class="account-mode" role="group" aria-label="Вход и регистрация">
+      <button type="button" data-auth-mode="login" aria-pressed="true">Вход</button>
+      <button type="button" data-auth-mode="register" aria-pressed="false">Регистрация</button>
     </div>
+    <div class="account-field">
+      <label for="account-name">Логин</label>
+      <input id="account-name" required minlength="3" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <p id="account-name-hint" class="account-hint" hidden>3–32 символа: русские или латинские буквы, цифры, точка, дефис и подчёркивание.</p>
+    </div>
+    <div class="account-field">
+      <label for="account-password">Пароль</label>
+      <div class="account-password-row">
+        <input id="account-password" required type="password" minlength="15" maxlength="128" autocomplete="current-password">
+        <button id="account-toggle-password" type="button" aria-controls="account-password" aria-label="Показать пароль">Показать</button>
+      </div>
+      <p id="account-password-hint" class="account-hint" hidden>От 15 символов.</p>
+    </div>
+    <button id="account-submit" type="submit" class="primary-button">Войти</button>
   </form>
   <div id="account-project" hidden>
     <p id="account-copy"></p>
