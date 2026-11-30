@@ -30,7 +30,18 @@ const RoomoryRoomGeometry=(()=>{
     const start=horizontal?c.x:c.y,span=horizontal?c.width:c.depth;return start<1e-8?[span,length]:[0,start];
   }
   function validDoor(r,d){if(d===null)return true;if(!d||!['north','east','south','west'].includes(d.wall)||![d.offset,d.width].every(Number.isFinite)||d.width<.1||d.offset<0)return false;const [a,b]=doorSegment(r,d.wall);return d.offset>=a-1e-8&&d.offset+d.width<=b+1e-8&&d.width<=Math.min(r.width,r.depth)+1e-8;}
-  function doorOf(r){if(Object.hasOwn(r,'door'))return r.door;for(const wall of ['south','north','east','west']){const [a,b]=doorSegment(r,wall),width=Math.min(.8,b-a,r.width,r.depth);if(width>=.1-1e-8)return{wall,offset:a+(b-a-width)/2,width};}return null;}
+  function doorOf(r) {
+    if (Object.hasOwn(r, 'door')) return r.door;
+    for (const wall of ['south', 'north', 'east', 'west']) {
+      const [start, end] = doorSegment(r, wall);
+      const space = Math.min(.8, end - start, r.width, r.depth);
+      if (space < .1 - 1e-8) continue;
+      const width = Math.max(.1, space);
+      const offset = Math.max(0, Number((start + (end - start - width) / 2).toFixed(10)));
+      return { wall, offset, width: Number(width.toFixed(10)) };
+    }
+    return null;
+  }
   return{doorOf,validDoor,doorSegment,corners,validCut,removed,contains,area,polygon,clip,place,blockedWall};
 })();
 if(typeof module!=='undefined')module.exports=RoomoryRoomGeometry;

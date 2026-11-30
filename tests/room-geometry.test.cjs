@@ -4,6 +4,23 @@ const g=require('../room-geometry.js');
 const walls=require('../wall-geometry.js');
 const data=require('../data.js');
 const room=corner=>({id:'r',name:'Комната',width:4,depth:3,cut:{corner,length:1,width:1},furniture:[]});
+test('automatic doors fit smaller rooms and the minimum remaining wall', () => {
+  assert.deepEqual(g.doorOf({ width: 2, depth: 2 }), { wall: 'south', offset: .6, width: .8 });
+  const narrow = { width: .3, depth: .3, cut: { corner: 'sw', width: .2, length: .2 } };
+  const door = g.doorOf(narrow);
+  assert.deepEqual(door, { wall: 'south', offset: .2, width: .1 });
+  assert.ok(g.validDoor(narrow, door));
+});
+
+test('the backup distinguishes an automatic door, a custom door and no door', () => {
+  const manual = { wall: 'east', offset: .2, width: .8 };
+  for (const setting of [{}, { door: manual }, { door: null }]) {
+    const project = data.validate({ version: 1, rooms: [{ ...room('nw'), ...setting }] });
+    const restored = data.parse(JSON.stringify(project)).rooms[0];
+    assert.equal(Object.hasOwn(restored, 'door'), Object.hasOwn(setting, 'door'));
+    assert.deepEqual(restored.door, setting.door);
+  }
+});
 test('all four room corner cuts exclude their area and preserve the remaining floor',()=>{
  for(const corner of g.corners){const r=room(corner),c=g.removed(r);assert.equal(g.validCut(r),true);assert.equal(g.area(r),11);assert.equal(g.polygon(r).length,6);assert.equal(g.contains({...c},r),false);assert.equal(g.contains({x:1,y:1,width:2,depth:1},r),true);assert.equal(g.contains({x:0,y:0,width:4,depth:3},r),false);assert.equal(walls.valid({x:c.x,y:c.y,width:.5,depth:.5,type:'chair'},r),false);}
  const r=room('nw');assert.equal(g.contains({x:1,y:0,width:1,depth:1},r),true);assert.equal(g.contains({x:.99,y:0,width:1,depth:1},r),false);

@@ -6,6 +6,15 @@ const RoomoryData = (() => {
   const estate = typeof module !== 'undefined' ? require('./estate.js') : RoomoryEstate;
   const roomGeometry=typeof module!=='undefined'?require('./room-geometry.js'):RoomoryRoomGeometry;
   const MAX_BYTES = 5 * 1024 * 1024;
+  const limits = Object.freeze({
+    buildings: 50,
+    gardenObjects: 200,
+    rooms: 100,
+    furniturePerRoom: 500,
+    customSectionsPerFurniture: 200,
+    itemsPerSection: 10000,
+    itemsPerProject: 20000,
+  });
   const furnitureCatalog=typeof module!=='undefined'?require('./furniture.js'):RoomoryFurniture;
   const types = new Set(furnitureCatalog.types);
   function validate(input, backup = false) {
@@ -33,33 +42,44 @@ const RoomoryData = (() => {
     const initial = estate.defaults();
     const plot = input.plot === undefined ? initial.plot : input.plot;
     if (!object(plot) || ![plot.width, plot.depth].every(n => Number.isFinite(n) && n >= 5 && n <= 500)) fail('Участок: размеры должны быть от 5 до 500 м.');
-    const buildings = list(input.buildings === undefined ? initial.buildings : input.buildings, 50, 'Постройки').map((b, i) => {
+    const buildings = list(input.buildings === undefined ? initial.buildings : input.buildings, limits.buildings, 'Постройки').map((b, i) => {
       const where = `Постройка ${i + 1}`;
       if (!object(b) || !['house', 'shed', 'garage', 'gazebo', 'other'].includes(b.kind)) fail(`${where}: неизвестный тип.`);
-      return { id: id(b.id, where), name: text(b.name, 60, where), kind: b.kind, shape: b.shape, ...(b.shapeParams !== undefined ? { shapeParams: b.shapeParams && typeof b.shapeParams === 'object' && !Array.isArray(b.shapeParams) ? Object.fromEntries(['c','d','e'].filter(key => Object.hasOwn(b.shapeParams,key)).map(key=>[key,b.shapeParams[key]])) : null } : {}), x: b.x, y: b.y, width: b.width, depth: b.depth, rotation: b.rotation };
+      const floors = b.floors === undefined ? [1] : b.floors;
+      if (!Array.isArray(floors) || !floors.includes(1) ||
+          floors.some(floor => !Number.isSafeInteger(floor) || floor < 1) ||
+          new Set(floors).size !== floors.length) fail(`${where}: неверный список этажей.`);
+      return { id: id(b.id, where), name: text(b.name, 60, where), kind: b.kind, shape: b.shape, ...(b.shapeParams !== undefined ? { shapeParams: b.shapeParams && typeof b.shapeParams === 'object' && !Array.isArray(b.shapeParams) ? Object.fromEntries(['c','d','e'].filter(key => Object.hasOwn(b.shapeParams,key)).map(key=>[key,b.shapeParams[key]])) : null } : {}), x: b.x, y: b.y, width: b.width, depth: b.depth, rotation: b.rotation, floors: [...floors].sort((a, b) => a - b) };
     });
     if (!buildings.some(b => b.id === 'main-house')) fail('В проекте должен оставаться основной дом.');
-    const trees=list(input.trees??[],200,'Деревья').map((t,i)=>{const where=`Дерево ${i+1}`;if(!object(t))fail(`${where}: неверная запись.`);if(t.kind!==undefined&&!['tree','flowerbed','bench','table'].includes(t.kind))fail(`${where}: неизвестный вид озеленения.`);if(t.shape!==undefined&&(t.kind!=='flowerbed'||!['circle','rectangle'].includes(t.shape)))fail(`${where}: неизвестная форма клумбы.`);if(t.variety!==undefined&&(['flowerbed','bench','table'].includes(t.kind)||!['broadleaf','oak','pine','fruit'].includes(t.variety)))fail(`${where}: неизвестный вид дерева.`);if(['bench','table'].includes(t.kind)&&![0,90,180,270].includes(t.rotation??0))fail(`${where}: неверный поворот.`);return{id:id(t.id,where),...(t.kind?{kind:t.kind}:{}),...(t.shape?{shape:t.shape}:{}),...(t.variety?{variety:t.variety}:{}),...(['bench','table'].includes(t.kind)?{rotation:t.rotation??0}:{}),...((['bench','table'].includes(t.kind)||t.kind==='flowerbed'&&t.shape==='rectangle')?{width:t.width,depth:t.depth}:{}),name:text(t.name,60,where),x:t.x,y:t.y,diameter:(['bench','table'].includes(t.kind)||t.kind==='flowerbed'&&t.shape==='rectangle')?t.width:t.diameter};});
+    const trees=list(input.trees??[],limits.gardenObjects,'Садовые объекты').map((t,i)=>{const where=`Дерево ${i+1}`;if(!object(t))fail(`${where}: неверная запись.`);if(t.kind!==undefined&&!['tree','flowerbed','bench','table'].includes(t.kind))fail(`${where}: неизвестный вид озеленения.`);if(t.shape!==undefined&&(t.kind!=='flowerbed'||!['circle','rectangle'].includes(t.shape)))fail(`${where}: неизвестная форма клумбы.`);if(t.variety!==undefined&&(['flowerbed','bench','table'].includes(t.kind)||!['broadleaf','oak','pine','fruit'].includes(t.variety)))fail(`${where}: неизвестный вид дерева.`);if(['bench','table'].includes(t.kind)&&![0,90,180,270].includes(t.rotation??0))fail(`${where}: неверный поворот.`);return{id:id(t.id,where),...(t.kind?{kind:t.kind}:{}),...(t.shape?{shape:t.shape}:{}),...(t.variety?{variety:t.variety}:{}),...(['bench','table'].includes(t.kind)?{rotation:t.rotation??0}:{}),...((['bench','table'].includes(t.kind)||t.kind==='flowerbed'&&t.shape==='rectangle')?{width:t.width,depth:t.depth}:{}),name:text(t.name,60,where),x:t.x,y:t.y,diameter:(['bench','table'].includes(t.kind)||t.kind==='flowerbed'&&t.shape==='rectangle')?t.width:t.diameter};});
     trees.forEach(t=>{if(!estate.validTree(t,plot,buildings))fail(`${t.name}: крона выходит за участок, пересекает постройку или имеет неверный диаметр (0,5–15 м).`);});
     buildings.forEach(b => { if (b.width<1||b.depth<1||!estate.valid(b, plot, buildings,trees)) fail(`${b.name}: постройки пересекаются, имеют неверные размеры или выходят за участок.`); });
     let itemCount = 0;
-    const rooms = list(input.rooms, 100, 'Комнаты').map((r, ri) => {
+    const rooms = list(input.rooms, limits.rooms, 'Комнаты').map((r, ri) => {
       const where = `Комната ${ri + 1}`;
       if (!object(r)) fail(`${where}: неверная запись.`);
       const result = { id: id(r.id, where), name: text(r.name, 60, where), width: size(r.width, where), depth: size(r.depth, where) };
       if(r.cut!=null){if(!object(r.cut))fail(`${where}: неверный вырез.`);result.cut={corner:r.cut.corner,length:r.cut.length,width:r.cut.width};if(!roomGeometry.validCut(result))fail(`${where}: вырез должен оставлять не менее 0,1 м с каждой стороны.`);}
       if(Object.hasOwn(r,'door')){result.door=r.door===null?null:object(r.door)?{wall:r.door.wall,offset:r.door.offset,width:r.door.width}:undefined;if(!roomGeometry.validDoor(result,result.door))fail(`${where}: дверь не помещается на выбранной стене.`);}
       result.buildingId = r.buildingId ?? 'main-house';
-      if (!buildings.some(b => b.id === result.buildingId)) fail(`${where}: постройка не найдена.`);
+      const building = buildings.find(b => b.id === result.buildingId);
+      if (!building) fail(`${where}: постройка не найдена.`);
+      result.floor = r.floor === undefined ? 1 : r.floor;
+      if (!building.floors.includes(result.floor)) fail(`${where}: этаж не найден в постройке.`);
       if(r.buildingRect !== undefined) {
         if(!object(r.buildingRect))fail(`${where}: неверное положение комнаты.`);
         result.buildingRect=Object.fromEntries(['x','y','width','depth'].map(key=>[key,r.buildingRect[key]]));
-        const b=buildings.find(b=>b.id===result.buildingId),base=estate.canonical(b);
-        if(!estate.roomRectValid(result.buildingRect,b)||Math.abs(result.width-result.buildingRect.width*base.width)>.011||Math.abs(result.depth-result.buildingRect.depth*base.depth)>.011)fail(`${where}: комната выходит за контур постройки или размеры не совпадают со схемой.`);
+        const base = estate.canonical(building);
+        if (!estate.roomRectValid(result.buildingRect, building) ||
+            Math.abs(result.width - result.buildingRect.width * base.width) > .011 ||
+            Math.abs(result.depth - result.buildingRect.depth * base.depth) > .011) {
+          fail(`${where}: комната выходит за контур постройки или размеры не совпадают со схемой.`);
+        }
       }
       result.wallHeight = r.wallHeight ?? 2.7;
       if (!Number.isFinite(result.wallHeight) || result.wallHeight < .5 || result.wallHeight > 10) fail(`${where}: высота стен должна быть от 0,5 до 10 м.`);
-      result.furniture = list(r.furniture, 500, where).map((f, fi) => {
+      result.furniture = list(r.furniture, limits.furniturePerRoom, where).map((f, fi) => {
         const place = `${where}, мебель ${fi + 1}`;
         if (!object(f) || !types.has(f.type)) fail(`${place}: неизвестный тип мебели.`);
         const item = { id: id(f.id, place), name: text(f.name, 60, place), type: f.type, width: size(f.width, place), depth: size(f.depth, place), x: f.x, y: f.y, rotation: f.rotation };
@@ -70,7 +90,7 @@ const RoomoryData = (() => {
         if (!walls.valid(item, result)) fail(`${place}: мебель выходит за контур комнаты, попадает в вырез или не помещается по высоте.`);
         if (item.wall) { const pinned = walls.pin(item, result); if (Math.abs(pinned.x - item.x) > 1e-6 || Math.abs(pinned.y - item.y) > 1e-6) fail(`${place}: положение мебели не совпадает с выбранной стеной.`); }
         const names = new Set(); let systemCount = 0;
-        item.sections = list(f.sections, 200, place).map((s, si) => {
+        item.sections = list(f.sections, limits.customSectionsPerFurniture + 1, place).map((s, si) => {
           const shelf = `${place}, место ${si + 1}`;
           if (!object(s) || (s.system !== undefined && typeof s.system !== 'boolean')) fail(`${shelf}: неверная запись места хранения.`);
           const section = { id: id(s.id === undefined ? `section-${crypto.randomUUID()}` : s.id, shelf), name: text(s.name, 60, shelf), items: [] };
@@ -78,8 +98,8 @@ const RoomoryData = (() => {
           const key = section.name.toLocaleLowerCase('ru');
           if (names.has(key)) fail(`${place}: повторяется название места хранения.`);
           names.add(key);
-          section.items = list(s.items, 10000, shelf).map(i => {
-            if (++itemCount > 20000) fail('В проекте слишком много вещей: максимум 20000 записей.');
+          section.items = list(s.items, limits.itemsPerSection, shelf).map(i => {
+            if (++itemCount > limits.itemsPerProject) fail(`В проекте слишком много вещей: максимум ${limits.itemsPerProject} записей.`);
             if (!object(i)) fail(`${shelf}: неверная запись вещи.`);
             const value = { id: id(i.id, shelf), name: text(i.name, 80, shelf), quantity: i.quantity, note: text(i.note ?? '', 1000, shelf, true), icon: text(i.icon ?? '▣', 8, shelf, true) || '▣' };
             if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 999999) fail(`${shelf}: количество должно быть целым от 1 до 999999.`);
@@ -88,20 +108,52 @@ const RoomoryData = (() => {
           return section;
         });
         if (systemCount > 1) fail(`${place}: несколько системных мест хранения.`);
+        if (item.sections.length - systemCount > limits.customSectionsPerFurniture) {
+          fail(`${place}: не более ${limits.customSectionsPerFurniture} пользовательских мест хранения.`);
+        }
         if (!systemCount) {
           if (names.has('без отдельной полки')) fail(`${place}: название «Без отдельной полки» зарезервировано.`);
           item.sections.push({ id: id(`section-${crypto.randomUUID()}`, place), name: 'Без отдельной полки', system: true, items: [] });
         }
         // Keep the unassigned section last, as expected by the content editor.
         item.sections.sort((a, b) => Number(Boolean(a.system)) - Number(Boolean(b.system)));
+        if (item.sections.some(section => section.id === f.lastSectionId)) {
+          item.lastSectionId = f.lastSectionId;
+        }
         return item;
       });
       return result;
     });
-    rooms.forEach(r=>{if(r.buildingRect && !estate.roomRectValid(r.buildingRect,buildings.find(b=>b.id===r.buildingId),rooms.filter(other=>other!==r&&other.buildingId===r.buildingId&&other.buildingRect).map(other=>other.buildingRect)))fail(`${r.name}: комнаты постройки пересекаются.`);});
+    const layouts = new Map();
+    function layoutOf(room) {
+      const key = `${room.buildingId}:${room.floor}`;
+      if (!layouts.has(key)) layouts.set(key, []);
+      return layouts.get(key);
+    }
+    rooms.forEach(room => {
+      if (!room.buildingRect) return;
+      const layout = layoutOf(room);
+      const building = buildings.find(b => b.id === room.buildingId);
+      if (!estate.roomRectValid(room.buildingRect, building, layout)) fail(`${room.name}: комнаты на одном этаже пересекаются.`);
+      layout.push(room.buildingRect);
+    });
+    rooms.forEach((room, index) => {
+      if (room.buildingRect || input.rooms[index].floor !== undefined) return;
+      const layout = layoutOf(room);
+      const building = buildings.find(b => b.id === room.buildingId);
+      const rect = estate.placeRoom(room, building, layout);
+      if (rect) {
+        room.buildingRect = rect;
+        layout.push(rect);
+      }
+    });
     const activeId = buildings.some(b => b.id === input.activeBuildingId) ? input.activeBuildingId : (rooms.find(r => r.id === input.roomId)?.buildingId || 'main-house');
-    const room = rooms.find(r => r.id === input.roomId && r.buildingId === activeId) || rooms.find(r => r.buildingId === activeId);
-    return { version: 1, plot: { width: plot.width, depth: plot.depth }, trees, buildings, activeBuildingId: activeId, rooms, roomId: room?.id || null, selectedId: room?.furniture.find(f => f.id === input.selectedId)?.id || room?.furniture[0]?.id || null };
+    const selectedRoom = rooms.find(r => r.id === input.roomId && r.buildingId === activeId);
+    const activeBuilding = buildings.find(b => b.id === activeId);
+    const activeFloor = activeBuilding.floors.includes(input.activeFloor) ? input.activeFloor : selectedRoom?.floor ?? 1;
+    const room = input.roomId === null && input.activeFloor !== undefined ? null :
+      (selectedRoom?.floor === activeFloor ? selectedRoom : rooms.find(r => r.buildingId === activeId && r.floor === activeFloor));
+    return { version: 1, plot: { width: plot.width, depth: plot.depth }, trees, buildings, activeBuildingId: activeId, activeFloor, rooms, roomId: room?.id || null, selectedId: room?.furniture.find(f => f.id === input.selectedId)?.id || room?.furniture[0]?.id || null };
   }
   function parse(text, backup = false) {
     let input;
@@ -112,6 +164,6 @@ const RoomoryData = (() => {
     const furniture = project.rooms.flatMap(r => r.furniture);
     return { rooms: project.rooms.length, furniture: furniture.length, items: furniture.flatMap(f => f.sections.flatMap(s => s.items)).length };
   }
-  return { MAX_BYTES, validate, parse, summary };
+  return { MAX_BYTES, limits, validate, parse, summary };
 })();
 if (typeof module !== 'undefined') module.exports = RoomoryData;

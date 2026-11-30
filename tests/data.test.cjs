@@ -18,6 +18,20 @@ test('validation copies input and migrates older sections without mutating origi
   assert.equal(result.rooms[0].furniture[0].sections.at(-1).system, true);
   assert.notEqual(result.rooms, input.rooms);
 });
+test('the last storage section survives backup and must belong to its furniture', () => {
+  const input = fixture();
+  const furniture = input.rooms[0].furniture[0];
+  furniture.lastSectionId = 's';
+  furniture.sections[0].name = 'Верхняя полка';
+  const saved = data.parse(JSON.stringify(input), true);
+  assert.equal(saved.rooms[0].furniture[0].lastSectionId, 's');
+  const other = { ...structuredClone(furniture), id: 'other', lastSectionId: 's',
+    sections: [{ id: 'other-section', name: 'Ящик', items: [] }] };
+  input.rooms[0].furniture.push(other);
+  const restored = data.validate(input);
+  assert.equal(restored.rooms[0].furniture[1].lastSectionId, undefined);
+  assert.equal(restored.rooms[0].furniture[0].sections[0].name, 'Верхняя полка');
+});
 test('rejects duplicates at room, furniture, section and item level', () => {
   for (const level of ['room', 'furniture', 'section', 'item']) {
     const input = fixture(); const r = input.rooms[0], f = r.furniture[0], s = f.sections[0];
@@ -44,8 +58,36 @@ test('rejects invalid JSON, wrong format and unknown version', () => {
   assert.throws(() => data.validate({ ...fixture(), format: 'other' }, true), /резервная копия/);
 });
 test('empty project can be restored; arbitrary keys are not copied', () => {
-  assert.deepEqual(data.validate({ version: 1, rooms: [] }), { version: 1, ...require('../estate.js').defaults(), activeBuildingId: 'main-house', rooms: [], roomId: null, selectedId: null });
+  assert.deepEqual(data.validate({ version: 1, rooms: [] }), { version: 1, ...require('../estate.js').defaults(), activeBuildingId: 'main-house', activeFloor: 1, rooms: [], roomId: null, selectedId: null });
   const input = fixture(); input.rooms[0].injected = 'ignored';
   assert.equal(data.validate(input).rooms[0].injected, undefined);
 });
 test('a BOM-prefixed UTF-8 backup is accepted', () => assert.equal(data.parse('\uFEFF' + JSON.stringify(fixture()), true).rooms.length, 1));
+
+test('a project at the room limit round-trips and an extra room is rejected', () => {
+  const room = fixture().rooms[0];
+  const rooms = Array.from({ length: data.limits.rooms }, (_, index) => ({
+    ...room, id: `room-${index}`, furniture: [],
+  }));
+  const project = data.validate({ version: 1, rooms });
+  assert.equal(data.parse(JSON.stringify(project)).rooms.length, data.limits.rooms);
+  assert.throws(
+    () => data.validate({ version: 1, rooms: [...rooms, { ...rooms[0], id: 'extra-room' }] }),
+    /Комнаты: ожидается список, не более 100/,
+  );
+});
+
+test('legacy furniture at the custom section limit can be saved after migration', () => {
+  const input = fixture();
+  const furniture = input.rooms[0].furniture[0];
+  furniture.sections = Array.from({ length: data.limits.customSectionsPerFurniture }, (_, index) => ({
+    id: `section-${index}`, name: `Полка ${index + 1}`, items: [],
+  }));
+  const migrated = data.validate(input);
+  const sections = migrated.rooms[0].furniture[0].sections;
+  assert.equal(sections.length, data.limits.customSectionsPerFurniture + 1);
+  assert.equal(sections.at(-1).system, true);
+  assert.deepEqual(data.parse(JSON.stringify(migrated)), migrated);
+  furniture.sections.push({ id: 'extra-section', name: 'Лишняя полка', items: [] });
+  assert.throws(() => data.validate(input), /пользовательских мест хранения/);
+});
