@@ -88,18 +88,18 @@
 :root[data-theme="night"] .item-name { color: var(--ink); }
 :root[data-theme="night"] .item:hover { background: var(--night-raised); border-color: var(--green); }
 :root[data-theme="night"] .item.is-found { background: #4d3e32; border-color: var(--night-amber); outline-color: var(--night-amber); }
-:root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity, .section-edit, #quick-add #add-item) { color: var(--green); }
+:root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity, #quick-add #add-item) { color: var(--green); }
 :root[data-theme="night"] :is(.inventory-table th, .inventory-furniture::before, .inventory-place::before, .inventory-note::before) { color: var(--muted); }
 
 :root[data-theme="night"] :is(.editor-toolbar, .object-controls, .content-toolbar, .dialog-header, .dialog-footer, .wall-tools, .wall-context, .floor-plan-actions, .estate-actions, .estate-move-controls, .shape-rotation-controls, .draft-room-actions, .division-action-bar, .stacked-items) button,
-:root[data-theme="night"] :is(.plot-heading .plot-resize-button, .empty-room button, .show-object-wall, .inventory-edit, #undo-room-split, #account-toggle-password) {
+:root[data-theme="night"] :is(.plot-heading .plot-resize-button, .empty-room button, .show-object-wall, .inventory-edit, .section-edit, #undo-room-split, #account-toggle-password) {
   background: var(--night-raised);
   border-color: var(--line);
   color: var(--ink);
   box-shadow: none;
 }
 :root[data-theme="night"] :is(.editor-toolbar, .object-controls, .content-toolbar, .dialog-header, .dialog-footer, .wall-tools, .wall-context, .floor-plan-actions, .estate-actions, .estate-move-controls, .shape-rotation-controls, .draft-room-actions, .division-action-bar, .stacked-items) button:hover:not(:disabled),
-:root[data-theme="night"] :is(.plot-heading .plot-resize-button:hover, .empty-room button:hover, .show-object-wall:hover, .inventory-edit:hover, #account-toggle-password:hover) { background: var(--night-selected); }
+:root[data-theme="night"] :is(.plot-heading .plot-resize-button:hover, .empty-room button:hover, .show-object-wall:hover, .inventory-edit:hover, .section-edit:hover, #account-toggle-password:hover) { background: var(--night-selected); }
 :root[data-theme="night"] :is(.account-mode button, .view-switch button) { color: var(--muted); }
 :root[data-theme="night"] :is(.account-mode button[aria-pressed="true"], .view-switch button[aria-pressed="true"], .stacked-items button[aria-pressed="true"], .wall-tab[aria-pressed="true"], #toggle-move[aria-pressed="true"], .garden-fix) { background: var(--night-selected); border-color: var(--green); color: var(--ink); }
 :root[data-theme="night"] :is(#workspace, dialog) button.primary-button { background: var(--green); border-color: var(--green); color: #13243c; box-shadow: none; }

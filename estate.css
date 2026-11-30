@@ -115,10 +115,24 @@
 .demo-shortcuts button:hover, .demo-shortcuts a:hover { background: #efe8d7; }
 .estate-building-card > .estate-building-title { margin-bottom: 10px; }
 .details-card .empty-contents { padding: 12px; }
+.object-controls { display: grid; gap: 8px; }
+#object-controls p { margin: 0; }
+.object-controls :is(.object-actions, .move-controls) { flex-wrap: wrap; gap: 8px; }
+.object-controls .toggle-move { width: auto; }
+.details-card :is(.object-actions button, .move-controls button, .content-toolbar button, .section-edit) {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.details-card .section-edit { flex-shrink: 0; }
+.details-card :is(.content-toolbar button, .section-edit) { color: #435636; }
+.details-card .contents-heading { align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.details-card .content-toolbar { margin: 0; }
+#quick-add .quick-add-destination :is(select, button) { min-height: 44px; }
 @media (max-width: 800px) {
   body { position: relative; }
-  .sidebar .brand { min-height: 82px; }
-  body:has(#show-account[hidden]) .sidebar .brand { min-height: 42px; }
+  .sidebar .brand { min-height: 94px; }
   .sidebar .home-name { flex: 0 0 100%; }
   body:has(#workspace.home-view) .sidebar .room-navigation,
   body:has(#workspace.home-view) .sidebar .rooms-heading { display: none; }
@@ -131,6 +145,7 @@
   #workspace .topbar .backup-actions { flex: 0 1 auto; width: auto; margin: 0; }
   #project-tools > summary, .backup-actions #show-account, .backup-actions #demo-link { min-height: 44px; }
   #workspace .add-button, .sidebar .add-button { min-height: 44px; }
+  .details-card :is(.object-actions button, .move-controls button, .section-edit) { min-height: 44px; }
 }
 @media (max-width: 370px) {
   .sidebar .brand { font-size: 23px; }

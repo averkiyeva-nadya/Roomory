@@ -40,7 +40,7 @@
         </details>
         <div class="account-links">
           <button id="show-account" type="button">Аккаунт</button>
-<button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
+          <button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
           <a id="demo-link" href="?demo=cozy&amp;view=home" target="_blank" rel="noopener">Посмотреть пример</a>
         </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
@@ -70,7 +70,26 @@
         <p id="quick-error" role="alert"></p>
         <button id="add-item" type="button">Количество и заметка</button>
       </form>
-      <div id="object-controls" class="object-controls"><button id="toggle-move" class="toggle-move" type="button" aria-pressed="false">Переместить</button><p id="move-hint" class="move-hint" hidden>Перетащите мебель или используйте стрелки. Шаг 10 см.</p><div class="object-actions"><button id="edit-furniture" type="button">Размеры и название</button><button id="rotate-furniture" type="button" hidden>↻ 90°</button><button id="delete-furniture" type="button" class="danger-link">Удалить</button></div><p id="object-position"></p><div class="move-controls" hidden aria-label="Переместить мебель на 10 сантиметров"><button type="button" data-move="left" aria-label="Сдвинуть влево">←</button><button type="button" data-move="up" aria-label="Сдвинуть вверх">↑</button><button type="button" data-move="down" aria-label="Сдвинуть вниз">↓</button><button type="button" data-move="right" aria-label="Сдвинуть вправо">→</button></div></div><div id="stacked-items" class="stacked-items" hidden></div><div class="contents-heading">Вещи</div><div class="content-toolbar"><button id="add-section" class="add-button" type="button">＋ Место хранения</button></div><div id="contents"></div><button id="show-object-wall" class="show-object-wall" type="button" hidden>Показать на стене ↗</button></aside></div>
+      <div id="object-controls" class="object-controls">
+        <div class="object-actions" role="group" aria-label="Действия с мебелью">
+          <button id="toggle-move" class="toggle-move" type="button" aria-pressed="false">Переместить</button>
+          <button id="edit-furniture" type="button">Размеры и название</button>
+          <button id="delete-furniture" type="button" class="danger-link">Удалить</button>
+        </div>
+        <p id="move-hint" class="move-hint" hidden>Перетащите мебель или используйте стрелки. Шаг 10 см.</p>
+        <div class="move-controls" role="group" hidden aria-label="Перемещение и поворот мебели">
+          <button type="button" data-move="left" aria-label="Сдвинуть влево">←</button>
+          <button type="button" data-move="up" aria-label="Сдвинуть вверх">↑</button>
+          <button type="button" data-move="down" aria-label="Сдвинуть вниз">↓</button>
+          <button type="button" data-move="right" aria-label="Сдвинуть вправо">→</button>
+          <button id="rotate-furniture" type="button" aria-label="Повернуть мебель на 90 градусов" hidden>↻ 90°</button>
+        </div>
+        <p id="object-position"></p>
+      </div>
+      <div id="stacked-items" class="stacked-items" hidden></div>
+      <div class="contents-heading"><span>Вещи</span><div class="content-toolbar"><button id="add-section" class="add-button" type="button">＋ Место хранения</button></div></div>
+      <div id="contents"></div><button id="show-object-wall" class="show-object-wall" type="button" hidden>Показать на стене ↗</button>
+    </aside></div>
 
     <section id="room-inventory" class="room-inventory" hidden aria-labelledby="room-inventory-title"><div class="inventory-heading"><div><h2 id="room-inventory-title">Вещи в комнате</h2></div><p id="inventory-count"></p></div><div id="inventory-content"></div></section>
     <p id="storage-status" class="storage-status" role="status" hidden></p>
