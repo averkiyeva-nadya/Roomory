@@ -23,8 +23,6 @@
     <header class="topbar">
       <div class="breadcrumb"><span id="breadcrumb-building">Мой дом</span> <span aria-hidden="true">/</span> <strong id="breadcrumb-room">Спальня</strong></div>
       <div class="backup-actions">
-        <a id="demo-link" href="?demo=cozy&amp;view=home" target="_blank" rel="noopener">Посмотреть пример</a>
-        <button id="show-account" type="button">Аккаунт</button>
         <details id="project-tools">
           <summary>Проект</summary>
           <div class="project-menu">
@@ -34,6 +32,10 @@
           </div>
         </details>
         <button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
+        <div class="account-links">
+          <button id="show-account" type="button">Аккаунт</button>
+          <a id="demo-link" href="?demo=cozy&amp;view=home" target="_blank" rel="noopener">Посмотреть пример</a>
+        </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
       </div>
     </header>

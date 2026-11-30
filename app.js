@@ -66,7 +66,7 @@ const RG = RoomoryRoomGeometry;
 const limits = RoomoryData.limits;
 
 const isCozyDemo=new URLSearchParams(location.search).get('demo')==='cozy';
-const STORAGE_KEY = isCozyDemo?'roomory.demo.cozy.v2':'roomory.project.v1';
+const STORAGE_KEY = isCozyDemo?'roomory.demo.cozy.v3':'roomory.project.v1';
 let selectedId = 'wardrobe';
 let foundItemId = null;
 let storageReadFailed = false;
@@ -975,9 +975,15 @@ function renderHome() {
   document.querySelector('#home-illustration h1').textContent = building.name;
   document.querySelector('#home-illustration').classList.toggle('outbuilding-hero', building.id !== 'main-house');
   const heroImage = document.querySelector('#home-illustration img');
-  heroImage.dataset.illustration = building.id === 'main-house' ? 'home' : 'workshop';
+  const illustration = building.id === 'main-house' ? 'home' : building.kind === 'gazebo' ? 'gazebo' : 'workshop';
+  const illustrationAlt = {
+    home: 'Дом в холме с круглой дверью и большим деревом',
+    gazebo: 'Круглая деревянная беседка с плавными арками',
+    workshop: 'Деревянная постройка в саду',
+  };
+  heroImage.dataset.illustration = illustration;
   RoomoryTheme.renderIllustration(heroImage);
-  heroImage.alt = building.id === 'main-house' ? 'Уютный домик в холме с большим деревом' : building.kind==='gazebo'?'Уютная садовая постройка':'Деревянная мастерская в саду';
+  heroImage.alt = illustrationAlt[illustration];
   document.querySelector('#home-overview').setAttribute('aria-label', `${building.name}, ${floorLabel(activeFloor)}, комнаты`);
   document.querySelector('#home-button').setAttribute('aria-pressed', String(!plotOpen && activeBuildingId === 'main-house'));
   document.querySelector('#page-title').textContent = homeOpen ? building.name : room.name;

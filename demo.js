@@ -37,7 +37,7 @@ const RoomoryDemo={
       "id": "cozy-gazebo",
       "name": "Беседка",
       "kind": "gazebo",
-      "shape": "hexagon",
+      "shape": "ellipse",
       "x": 20,
       "y": 16,
       "width": 5,
@@ -100,26 +100,6 @@ const RoomoryDemo={
       "depth": 1,
       "diameter": 2,
       "rotation": 0
-    },
-    {
-      "id": "cozy-pine",
-      "name": "Сосна",
-      "kind": "tree",
-      "variety": "pine",
-      "x": 27,
-      "y": 3,
-      "diameter": 3
-    },
-    {
-      "id": "cozy-flowerbed",
-      "name": "Клумба",
-      "kind": "flowerbed",
-      "shape": "rectangle",
-      "x": 4,
-      "y": 22,
-      "width": 4,
-      "depth": 1.5,
-      "diameter": 4
     }
   ],
   "rooms": [
@@ -692,7 +672,7 @@ const RoomoryDemo={
                   "id": "cozy-item-62",
                   "name": "Семена лаванды",
                   "quantity": 4,
-                  "note": "Для клумбы у беседки",
+                  "note": "Запас на весну",
                   "icon": "▣"
                 },
                 {

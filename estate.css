@@ -25,7 +25,7 @@
 .plot-tree{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;z-index:3;border-radius:50%;min-width:0;min-height:0;transition:filter .2s,outline-color .2s}.plot-tree img{display:block;width:100%;height:100%;pointer-events:none}.plot-tree:hover{filter:brightness(1.08)}.plot-tree.is-moving{outline:2px dashed #697f51;outline-offset:3px;cursor:grab}.plot-tree:focus-visible{outline:3px solid #8b673d;outline-offset:3px}.trees-heading{margin-top:28px!important}.tree-empty{font-size:12px;color:#817d68;line-height:1.7;padding:12px 0}.tree-card>strong{overflow-wrap:anywhere}.room-door{position:absolute;z-index:8;pointer-events:none}.room-door svg{width:100%;height:100%;overflow:visible}.door-gap{stroke:#f8f3e5;stroke-width:7;vector-effect:non-scaling-stroke}.door-swing{fill:#f8f3e555;stroke:#a68b62;stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.door-leaf{fill:none;stroke:#84643f;stroke-width:3;vector-effect:non-scaling-stroke}#room-door-editor{border-top:1px solid #e3dccb;margin-top:18px;padding-top:18px}#room-door-editor p{font-size:12px;color:#827c67;line-height:1.6}#room-door-editor[hidden],#door-dimensions[hidden]{display:none!important}.cut-preview-canvas{position:relative} .brand{font-family:Palatino,'Palatino Linotype',Baskerville,'Book Antiqua',serif;font-size:31px;font-weight:700;letter-spacing:-1px;gap:7px}.brand-house{flex-shrink:0}.brand-dot{margin-left:-5px}@media(max-width:1100px) and (min-width:761px){.brand{font-size:27px}.brand-house{width:42px}}@media(max-width:760px){.brand{font-size:31px}}
 #tree-form label{display:grid;gap:7px;margin:18px 0;font-size:12px;font-weight:600;color:#7a775f}#tree-form input{display:block;width:100%;min-width:0;padding:11px 12px;border:1px solid #d8ceb5;border-radius:8px;background:#fffdf6;color:#596649;font:inherit}#tree-form>p{font-size:12px;line-height:1.8;color:#817d67}#tree-form .primary-button{background:#7f9067;color:#fffdf3;border-color:#7f9067;box-shadow:none}#tree-form .dialog-error{color:#a34d3d}
 /* Quiet plot labels: hover with a mouse, focus with keyboard or touch. */
-.plot-building .building-label{opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;min-width:100px;max-width:180px;z-index:5}.plot-building:hover .building-label,.plot-building:focus .building-label{opacity:1;transform:translateY(0)}.plot-building:hover,.plot-building:focus{z-index:6}.building-label strong{white-space:normal;overflow-wrap:anywhere}.plot-panel>#new-tree,.plot-panel>#new-flowerbed,.plot-panel>#new-gazebo{display:block;width:100%;padding:12px 15px;border:1px solid #d5dec8;border-radius:11px;background:#edf0e2;color:#61754e;font:600 12px var(--font);box-shadow:none;margin:0 0 12px;min-height:44px;transition:background .2s,transform .2s}.plot-panel>#new-tree:hover,.plot-panel>#new-flowerbed:hover,.plot-panel>#new-gazebo:hover{background:#dfe7d2;transform:translateY(-1px)}#demo-link{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #d8dfca;border-radius:8px;background:#eef2e6;color:#64774e;font-size:10px;white-space:nowrap}#demo-link:hover{background:#e0e8d4}.backup-actions{flex-wrap:wrap}.topbar{gap:10px}@media(prefers-reduced-motion:reduce){.plot-building .building-label,.plot-panel>#new-tree,.plot-panel>#new-flowerbed,.plot-panel>#new-gazebo{transition:none}}
+.plot-building .building-label{opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;min-width:100px;max-width:180px;z-index:5}.plot-building:hover .building-label,.plot-building:focus .building-label{opacity:1;transform:translateY(0)}.plot-building:hover,.plot-building:focus{z-index:6}.building-label strong{white-space:normal;overflow-wrap:anywhere}.plot-panel>#new-tree,.plot-panel>#new-gazebo{display:block;width:100%;padding:12px 15px;border:1px solid #d5dec8;border-radius:11px;background:#edf0e2;color:#61754e;font:600 12px var(--font);box-shadow:none;margin:0 0 12px;min-height:44px;transition:background .2s,transform .2s}.plot-panel>#new-tree:hover,.plot-panel>#new-gazebo:hover{background:#dfe7d2;transform:translateY(-1px)}#demo-link{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #d8dfca;border-radius:8px;background:#eef2e6;color:#64774e;font-size:10px;white-space:nowrap}#demo-link:hover{background:#e0e8d4}.backup-actions{flex-wrap:wrap}.topbar{gap:10px}@media(prefers-reduced-motion:reduce){.plot-building .building-label,.plot-panel>#new-tree,.plot-panel>#new-gazebo{transition:none}}
 /* Gazebos use the same footprint treatment as other buildings. */
 .kind-gazebo .building-part{background:#d3b988;border-color:#a78b5c;box-shadow:inset 0 0 0 3px #f6e6bc60}.garden-fix{position:absolute;z-index:30;width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;border:2px solid #fffaf0;border-radius:50%;background:#657b50;color:#fff;font:700 22px var(--font);box-shadow:0 2px 9px #4d5f3933;cursor:pointer;touch-action:manipulation}.garden-fix:hover{background:#4f663c}.garden-fix:focus-visible{outline:3px solid #c5944e;outline-offset:3px}#garden-variety-label[hidden],#garden-shape-label[hidden],#garden-depth-label[hidden]{display:none!important}#tree-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid #d8ceb5;border-radius:8px;background:#fffdf6;color:#596649;font:inherit}
 .plot-panel>#new-bench,.plot-panel>#new-outdoor-table{display:block;width:100%;padding:12px 15px;border:1px solid #d5dec8;border-radius:11px;background:#edf0e2;color:#61754e;font:600 12px var(--font);box-shadow:none;margin:0 0 12px;min-height:44px}.plot-panel>#new-bench:hover,.plot-panel>#new-outdoor-table:hover{background:#dfe7d2}
@@ -49,9 +49,13 @@
 
 #workspace { padding-bottom: clamp(36px, 6vw, 72px); min-height: 100svh; }
 #workspace .home-hero { height: clamp(225px, 26vw, 350px); }
+#home-illustration img[data-illustration="gazebo"] { object-position: 70% 50%; }
 #workspace .topbar { height: auto; min-height: 66px; padding-block: 10px; }
 #workspace:is(.home-view, .plot-view) .breadcrumb { display: none; }
-.backup-actions { align-items: center; }
+:root { --button-radius: 12px; }
+.backup-actions { align-items: flex-start; margin-right: 0; }
+.account-links { display: grid; gap: 6px; min-width: 128px; margin-inline-start: 4px; }
+.backup-actions .account-links :is(#show-account, #demo-link) { justify-content: center; }
 #project-tools { position: relative; z-index: 20; }
 #project-tools > summary,
 .backup-actions #show-account,
@@ -61,7 +65,7 @@
   min-height: 40px;
   padding: 6px 12px;
   border: 1px solid #d5cbb4;
-  border-radius: 999px;
+  border-radius: var(--button-radius);
   background: #fffcf3;
   color: #435636;
   font: 600 12px var(--font);
@@ -92,7 +96,9 @@
   text-align: left;
 }
 .backup-actions .project-menu button:hover { background: #efe8d7; }
-#workspace .add-button, .sidebar .add-button { border-radius: 999px; min-height: 40px; }
+#workspace .add-button, .sidebar .add-button { min-height: 40px; }
+:is(#workspace, .sidebar, dialog) button:not(:is(.building-room-tile, .plot-building, .plot-tree, .furniture, .wall-object, .mini-object)),
+#workspace :is(#demo-link, .demo-shortcuts a, #project-tools > summary) { border-radius: var(--button-radius); }
 #workspace .move-controls[hidden], #rotate-furniture[hidden], .demo-shortcuts[hidden] { display: none; }
 .demo-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: -10px 0 18px; }
 .demo-shortcuts button, .demo-shortcuts a {
@@ -101,7 +107,7 @@
   min-height: 36px;
   padding: 5px 12px;
   border: 1px solid #d5cbb4;
-  border-radius: 999px;
+  border-radius: var(--button-radius);
   background: #fffcf3;
   color: #435636;
   font: 600 12px var(--font);
@@ -110,13 +116,23 @@
 .estate-building-card > .estate-building-title { margin-bottom: 10px; }
 .details-card .empty-contents { padding: 12px; }
 @media (max-width: 800px) {
+  body { position: relative; }
+  .sidebar .brand { min-height: 82px; }
+  body:has(#show-account[hidden]) .sidebar .brand { min-height: 42px; }
+  .sidebar .home-name { flex: 0 0 100%; }
   body:has(#workspace.home-view) .sidebar .room-navigation,
   body:has(#workspace.home-view) .sidebar .rooms-heading { display: none; }
   .sidebar .building-nav { min-height: 36px; padding: 6px 9px; gap: 5px; }
   .sidebar .building-nav small { display: none; }
   #floor-navigation-label:not([hidden]) { display: flex; align-items: center; gap: 8px; margin-block: 4px; }
   #floor-navigation { width: auto; }
+  .account-links { position: absolute; z-index: 15; top: 12px; right: 16px; }
+  .backup-actions .account-links :is(#show-account, #demo-link) { min-height: 38px; }
   #workspace .topbar .backup-actions { flex: 0 1 auto; width: auto; margin: 0; }
   #project-tools > summary, .backup-actions #show-account, .backup-actions #demo-link { min-height: 44px; }
   #workspace .add-button, .sidebar .add-button { min-height: 44px; }
+}
+@media (max-width: 370px) {
+  .sidebar .brand { font-size: 23px; }
+  .sidebar .brand-house { width: 34px; }
 }

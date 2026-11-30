@@ -6,7 +6,7 @@
   place-items: center;
   padding: 0;
   border: 1px solid #d5cbb4;
-  border-radius: 50%;
+  border-radius: var(--button-radius);
   background: #fffcf3;
   color: #435636;
   font: 24px/1 Georgia, serif;
@@ -19,33 +19,33 @@
 
 :root[data-theme="night"] {
   color-scheme: dark;
-  --paper: #19221c;
-  --ink: #edf0e3;
-  --muted: #b7c1af;
-  --line: #485547;
-  --green: #c1d69b;
-  --night-panel: #232e25;
-  --night-raised: #2e3b2e;
-  --night-field: #1c261e;
-  --night-selected: #3a5036;
-  --night-amber: #ebc78a;
-  --night-walnut: #594b3b;
-  --night-grid: #a4b9a02b;
+  --paper: #0e182b;
+  --ink: #edf3ff;
+  --muted: #b4c3db;
+  --line: #3a4b67;
+  --green: #b8d2fa;
+  --night-panel: #162238;
+  --night-raised: #22324e;
+  --night-field: #111d31;
+  --night-selected: #2b456b;
+  --night-amber: #edc78d;
+  --night-walnut: #4d4651;
+  --night-grid: #adc3eb30;
   --night-danger: #f0ad9c;
 }
 
 :root[data-theme="night"] body {
-  background: radial-gradient(ellipse at 70% 0%, #2c392b, transparent 650px), var(--paper);
+  background: radial-gradient(ellipse at 70% 0%, #233452, transparent 650px), var(--paper);
   color: var(--ink);
 }
 :root[data-theme="night"] :is(h1, h2, h3, .brand, .page-heading h1, .room-summary strong, .details-title h2, .home-room-card h2, .dialog-header h2, .storage-group h3, .empty-room h3, .empty-details h2, .empty-contents h3) { color: var(--ink); }
 :root[data-theme="night"] :is(.brand-dot, .search-icon, .home-open, .room-symbol, .sidebar .home-name > span:last-child) { color: var(--green); }
 :root[data-theme="night"] :is(.sidebar, .topbar, .contents-heading, .object-controls, .stacked-items, #account-replacement) { border-color: var(--line); }
-:root[data-theme="night"] .sidebar { background: #202b22; }
+:root[data-theme="night"] .sidebar { background: #121f35; }
 :root[data-theme="night"] .brand-house { filter: drop-shadow(0 1px 5px #ebc78a33); }
 :root[data-theme="night"] :is(.sidebar .home-name, .building-nav, .room-tab) { color: var(--ink); background: transparent; border-color: transparent; }
 :root[data-theme="night"] :is(.sidebar .home-name:hover, .building-nav:hover, .room-tab:hover) { background: var(--night-raised); }
-:root[data-theme="night"] :is(.sidebar .home-name[aria-pressed="true"], .building-nav[aria-pressed="true"], .room-tab[aria-current]) { background: var(--night-selected); border-color: #5b7350; }
+:root[data-theme="night"] :is(.sidebar .home-name[aria-pressed="true"], .building-nav[aria-pressed="true"], .room-tab[aria-current]) { background: var(--night-selected); border-color: #5775a3; }
 :root[data-theme="night"] :is(.rooms-heading, .room-count, .room-tab:not([aria-current]) .room-count, .building-nav small, .breadcrumb span, .breadcrumb strong, .breadcrumb #breadcrumb-building) { color: var(--muted); }
 :root[data-theme="night"] .room-tab[aria-current] .room-count { color: var(--green); }
 
@@ -56,26 +56,26 @@
 }
 :root[data-theme="night"] #theme-toggle { color: var(--night-amber); }
 :root[data-theme="night"] :is(#theme-toggle:hover, #project-tools > summary:hover, .backup-actions #show-account:hover, .backup-actions #demo-link:hover, .sidebar-add-room:hover, .demo-shortcuts button:hover, .demo-shortcuts a:hover) { background: var(--night-selected); }
-:root[data-theme="night"] :is(.project-menu, .search-results) { background: var(--night-panel); border-color: var(--line); box-shadow: 0 10px 24px #0e150dbb; }
+:root[data-theme="night"] :is(.project-menu, .search-results) { background: var(--night-panel); border-color: var(--line); box-shadow: 0 10px 24px #050c1dbb; }
 :root[data-theme="night"] :is(.backup-actions .project-menu button, .backup-actions #new-project, .search-result) { background: transparent; border-color: transparent; color: var(--ink); }
 :root[data-theme="night"] :is(.backup-actions .project-menu button:hover, .search-result:hover, .search-result:focus-visible) { background: var(--night-selected); }
 :root[data-theme="night"] .search-result strong { color: var(--ink); }
 :root[data-theme="night"] .search-wrap { background: var(--night-field); border-color: var(--line); box-shadow: none; }
-:root[data-theme="night"] .search-wrap:focus-within { box-shadow: 0 0 0 3px #c1d69b35; }
+:root[data-theme="night"] .search-wrap:focus-within { box-shadow: 0 0 0 3px #b8d2fa35; }
 :root[data-theme="night"] :is(input, select, textarea) { color: var(--ink); }
 :root[data-theme="night"] input::placeholder { color: var(--muted); }
 
 :root[data-theme="night"] :is(#building-floor-overview, .home-room-card, .plan-card, .details-card, .plot-card, .estate-building-card, .room-inventory, dialog) {
   background: var(--night-panel);
   border-color: var(--line);
-  box-shadow: 0 8px 24px #121a1344;
+  box-shadow: 0 8px 24px #050c1d44;
 }
-:root[data-theme="night"] dialog::backdrop { background: #0c140dcc; }
+:root[data-theme="night"] dialog::backdrop { background: #050a18cc; }
 :root[data-theme="night"] .home-room-card:hover { border-color: var(--green); }
 :root[data-theme="night"] .home-room-card::after { opacity: .21; }
-:root[data-theme="night"] .home-illustration { background: var(--night-panel); box-shadow: 0 14px 28px #0c130d55; }
-:root[data-theme="night"] #workspace .home-hero::after { background: linear-gradient(0deg, #0d1814e6, #0d181408 64%); }
-:root[data-theme="night"] .home-hero h1 { color: #fff3da; text-shadow: 0 2px 12px #11170ebf; }
+:root[data-theme="night"] .home-illustration { background: var(--night-panel); box-shadow: 0 14px 28px #050c1d66; }
+:root[data-theme="night"] #workspace .home-hero::after { background: linear-gradient(0deg, #081123e6, #08112308 64%); }
+:root[data-theme="night"] .home-hero h1 { color: #fff3da; text-shadow: 0 2px 12px #090f1dbf; }
 :root[data-theme="night"] :is(.card-header, .plan-stage, .wall-layout, .wall-context, .empty-room, .empty-details, .account-mode, .view-switch) {
   background: var(--night-field);
   border-color: var(--line);
@@ -87,7 +87,7 @@
 :root[data-theme="night"] .item { background: var(--night-field); color: var(--ink); border-color: var(--line); box-shadow: none; }
 :root[data-theme="night"] .item-name { color: var(--ink); }
 :root[data-theme="night"] .item:hover { background: var(--night-raised); border-color: var(--green); }
-:root[data-theme="night"] .item.is-found { background: #4a3e2a; border-color: var(--night-amber); outline-color: var(--night-amber); }
+:root[data-theme="night"] .item.is-found { background: #4d3e32; border-color: var(--night-amber); outline-color: var(--night-amber); }
 :root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity, .section-edit, #quick-add #add-item) { color: var(--green); }
 :root[data-theme="night"] :is(.inventory-table th, .inventory-furniture::before, .inventory-place::before, .inventory-note::before) { color: var(--muted); }
 
@@ -102,15 +102,15 @@
 :root[data-theme="night"] :is(.plot-heading .plot-resize-button:hover, .empty-room button:hover, .show-object-wall:hover, .inventory-edit:hover, #account-toggle-password:hover) { background: var(--night-selected); }
 :root[data-theme="night"] :is(.account-mode button, .view-switch button) { color: var(--muted); }
 :root[data-theme="night"] :is(.account-mode button[aria-pressed="true"], .view-switch button[aria-pressed="true"], .stacked-items button[aria-pressed="true"], .wall-tab[aria-pressed="true"], #toggle-move[aria-pressed="true"], .garden-fix) { background: var(--night-selected); border-color: var(--green); color: var(--ink); }
-:root[data-theme="night"] :is(#workspace, dialog) button.primary-button { background: var(--green); border-color: var(--green); color: #1c291a; box-shadow: none; }
-:root[data-theme="night"] :is(#workspace, dialog) button.primary-button:hover:not(:disabled) { background: #d3e6b3; border-color: #d3e6b3; color: #1c291a; }
+:root[data-theme="night"] :is(#workspace, dialog) button.primary-button { background: var(--green); border-color: var(--green); color: #13243c; box-shadow: none; }
+:root[data-theme="night"] :is(#workspace, dialog) button.primary-button:hover:not(:disabled) { background: #d6e5ff; border-color: #d6e5ff; color: #13243c; }
 :root[data-theme="night"] :is(button.danger-button, .dialog-footer button.danger-button) { background: #623b32; border-color: var(--night-danger); color: #ffe8de; }
 :root[data-theme="night"] .danger-link { color: var(--night-danger) !important; border-color: #865f53 !important; }
 :root[data-theme="night"] :is(button, input, select, textarea, a, #project-tools > summary):focus-visible { outline-color: var(--night-amber); }
 
 :root[data-theme="night"] :is(#floor-navigation, #editor-form input, #editor-form select, #content-form input, #content-form select, #content-form textarea, #estate-dialog input, #estate-dialog select, #tree-form input, #tree-form select, #quick-add input, #quick-add select, .account-field input) {
   background: var(--night-field);
-  border-color: #62735d;
+  border-color: #5f7597;
   color: var(--ink);
 }
 :root[data-theme="night"] :is(#editor-form label, #content-form label, #estate-dialog label, #tree-form label, #room-cut-editor > label, #quick-add label, #floor-navigation-label) { color: var(--ink); }
@@ -127,31 +127,31 @@
 :root[data-theme="night"] .shape-measure text { stroke: var(--night-field); }
 
 :root[data-theme="night"] :is(#plot-plan, #building-floor-overview .building-room-plan, .building-room-plan, .floor-plan, .wall-elevation-wrap #wall-elevation, #wall-minimap, .home-mini-plan, .cut-preview-canvas) {
-  background-color: #273328;
+  background-color: #1c2b43;
   background-image: linear-gradient(var(--night-grid) 1px, transparent 1px), linear-gradient(90deg, var(--night-grid) 1px, transparent 1px);
-  border-color: #66745b;
+  border-color: #61799d;
   box-shadow: none;
 }
-:root[data-theme="night"] :is(.building-room-tile, .building-part) { background: #3d523b; border-color: #809674; color: var(--ink); box-shadow: none; }
-:root[data-theme="night"] :is(.building-room-tile:nth-child(3n+2), .kind-gazebo .building-part) { background: #564a39; border-color: #9c8565; }
-:root[data-theme="night"] :is(.building-room-tile:nth-child(3n), .kind-garage .building-part) { background: #414f4b; border-color: #849a8b; }
+:root[data-theme="night"] :is(.building-room-tile, .building-part) { background: #29446a; border-color: #738eb6; color: var(--ink); box-shadow: none; }
+:root[data-theme="night"] :is(.building-room-tile:nth-child(3n+2), .kind-gazebo .building-part) { background: #483f53; border-color: #927c9b; }
+:root[data-theme="night"] :is(.building-room-tile:nth-child(3n), .kind-garage .building-part) { background: #2d4d60; border-color: #7798b1; }
 :root[data-theme="night"] .building-room-tile[aria-pressed="true"] { background: var(--night-selected); box-shadow: inset 0 0 0 2px var(--green); }
 :root[data-theme="night"] #building-floor-overview .building-room-tile:focus-visible { outline-color: var(--night-amber); }
 :root[data-theme="night"] :is(.building-room-tile > .room-number, .building-label) { background: var(--night-field); color: var(--ink); }
 :root[data-theme="night"] .plot-tree img { filter: brightness(.83) saturate(.82); }
-:root[data-theme="night"] :is(.cut-preview-shape, .rug) { background: #3e4c36; border-color: #748264; }
-:root[data-theme="night"] :is(.door-gap, .room-cut-outline polygon) { stroke: #879777; }
+:root[data-theme="night"] :is(.cut-preview-shape, .rug) { background: #344766; border-color: #7188ac; }
+:root[data-theme="night"] :is(.door-gap, .room-cut-outline polygon) { stroke: #839abd; }
 :root[data-theme="night"] :is(.door-swing, .door-leaf) { stroke: #cfb78d; }
-:root[data-theme="night"] :is(.furniture, .wall-object, .mini-object, .home-mini-plan .mini-object.is-selected) { background: var(--night-walnut); border-color: #a28a69; color: var(--ink); box-shadow: none; }
+:root[data-theme="night"] :is(.furniture, .wall-object, .mini-object, .home-mini-plan .mini-object.is-selected) { background: var(--night-walnut); border-color: #9985a1; color: var(--ink); box-shadow: none; }
 :root[data-theme="night"] .furniture:is(.wardrobe, .bookcase, .shoe-rack, .shelf) {
-  background: repeating-linear-gradient(90deg, #554837 0 31%, #9a80616e 31% 33%);
+  background: repeating-linear-gradient(90deg, #4d4651 0 31%, #ad99b76e 31% 33%);
 }
-:root[data-theme="night"] .furniture:is(.sofa, .armchair) { background: #455840; border-color: #869b73; }
-:root[data-theme="night"] .furniture:is(.sofa, .armchair, .chair)::before { background: #687455; border-color: #839571; }
+:root[data-theme="night"] .furniture:is(.sofa, .armchair) { background: #364c6e; border-color: #829bc1; }
+:root[data-theme="night"] .furniture:is(.sofa, .armchair, .chair)::before { background: #475f85; border-color: #7b96bf; }
 :root[data-theme="night"] .furniture.bed { background: transparent; }
-:root[data-theme="night"] .bed-plan-art { filter: brightness(.59) saturate(.67); }
-:root[data-theme="night"] .wall-object.is-shelf { background: var(--night-walnut); border-color: #a28a69; }
-:root[data-theme="night"] :is(.furniture.is-selected, .wall-object.is-selected, #wall-minimap .mini-object.is-selected) { background: var(--night-selected); border-color: var(--green); box-shadow: 0 0 0 3px #b4cf8040; }
-:root[data-theme="night"] :is(.furniture-name, .furniture-items, .wall-object-name, .wall-object-height) { color: var(--ink); text-shadow: 0 1px 3px #121a12; }
+:root[data-theme="night"] .bed-art { filter: brightness(.69) saturate(.62); }
+:root[data-theme="night"] .wall-object.is-shelf { background: var(--night-walnut); border-color: #9985a1; }
+:root[data-theme="night"] :is(.furniture.is-selected, .wall-object.is-selected, #wall-minimap .mini-object.is-selected) { background: var(--night-selected); border-color: var(--green); box-shadow: 0 0 0 3px #a2c6fc40; }
+:root[data-theme="night"] :is(.furniture-name, .furniture-items, .wall-object-name, .wall-object-height) { color: var(--ink); text-shadow: 0 1px 3px #10182b; }
 :root[data-theme="night"] :is(.furniture.is-floating .furniture-name, .is-shelf .wall-object-name, .is-shelf .wall-object-height, .top-wall, .mini-wall) { background: var(--night-field); border-color: var(--line); color: var(--ink); }
 :root[data-theme="night"] :is(.top-wall:hover, .mini-wall.active) { background: var(--night-selected); color: var(--green); }

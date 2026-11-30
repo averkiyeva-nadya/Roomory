@@ -7,12 +7,14 @@ const RoomoryTheme = (() => {
 
   function applyTheme(night) {
     root.dataset.theme = night ? 'night' : 'day';
-    themeColor.content = night ? '#19221c' : '#526339';
+    themeColor.content = night ? '#0e182b' : '#526339';
   }
 
   function renderIllustration(image) {
-    const suffix = root.dataset.theme === 'night' ? '-night.jpg' : '.png';
-    const source = `assets/hobbit-${image.dataset.illustration}${suffix}`;
+    const illustration = image.dataset.illustration;
+    const dayExtension = illustration === 'gazebo' ? '.jpg' : '.png';
+    const suffix = root.dataset.theme === 'night' ? '-night.jpg' : dayExtension;
+    const source = `assets/hobbit-${illustration}${suffix}`;
     if (image.getAttribute('src') !== source) image.src = source;
   }
 
