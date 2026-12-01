@@ -66,7 +66,7 @@ const RG = RoomoryRoomGeometry;
 const limits = RoomoryData.limits;
 
 const isCozyDemo=new URLSearchParams(location.search).get('demo')==='cozy';
-const STORAGE_KEY = isCozyDemo?'roomory.demo.cozy.v1':'roomory.project.v1';
+const STORAGE_KEY = isCozyDemo?'roomory.demo.cozy.v3':'roomory.project.v1';
 let selectedId = 'wardrobe';
 let foundItemId = null;
 let storageReadFailed = false;
@@ -97,7 +97,7 @@ function showStorageNotice() {
 }
 function saveSelection() {
   if (storageReadFailed) { showStorageNotice(); return false; }
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectSnapshot())); document.querySelector('#storage-status').hidden = true; return true; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectSnapshot())); hasSavedProject = true; document.querySelector('#storage-status').hidden = true; return true; }
   catch { showStorageNotice(); return false; }
 }
 function element(tag, className, text) {
@@ -153,7 +153,6 @@ function renderPlan() {
   document.querySelector('.dimension-left span').textContent = `Ширина ${format(room.depth)} м`;
   document.querySelector('#empty-room').hidden = room.furniture.length > 0;
   document.querySelector('#empty-room h3').textContent = room.id ? 'Нет мебели' : 'Нет комнат';
-  document.querySelector('#empty-room p').textContent = room.id ? 'Разместите первый предмет мебели — укажите название и размеры, затем передвиньте его на плане.' : 'Создайте комнату, задайте её размеры и разместите мебель.';
   plan.classList.toggle('is-empty', !room.furniture.length);
   plan.querySelectorAll('.furniture').forEach(node => node.remove());
   room.furniture.forEach(furniture => {
@@ -204,11 +203,12 @@ function renderDetails() {
   document.querySelector('#empty-details').hidden = Boolean(furniture);
   if (!furniture) { renderQuickAdd(null); return; }
   const moving = movingId === furniture.id;
-  document.querySelector('.plan-footer>span:last-child').textContent=moving?'Перемещайте мебель. Когда закончите, нажмите «Зафиксировать».':'Для перемещения нажмите «Переместить» в панели предмета';
   document.querySelector('#toggle-move').textContent = moving ? 'Зафиксировать' : 'Переместить';
   document.querySelector('#toggle-move').setAttribute('aria-pressed', String(moving));
-  document.querySelector('#move-hint').textContent = moving ? 'Перетаскивайте предмет или используйте стрелки. Шаг — 10 см.' : 'Расположение зафиксировано.';
+  document.querySelector('#move-hint').hidden = !moving;
+  document.querySelector('.move-controls').hidden = !moving;
   document.querySelectorAll('[data-move]').forEach(button => { button.disabled = !moving; });
+  document.querySelector('#rotate-furniture').hidden = !moving;
   document.querySelector('#rotate-furniture').disabled = !moving;
   document.querySelector('#object-position').textContent = `${furniture.wall ? WG.labels[furniture.wall] + ' · ' : ''}${furniture.elevation > 0 ? `Нижний край: ${format(furniture.elevation)} м от пола` : 'Стоит на полу'} · высота: ${format(WG.heightOf(furniture))} м`;
   document.querySelector('#show-object-wall').hidden = !furniture.wall;
@@ -219,45 +219,21 @@ function renderDetails() {
     stacked.append(element('p', '', 'На этом участке стены'));
     neighbours.sort((a,b) => (a.elevation || 0) - (b.elevation || 0)).forEach(f => { const b = element('button', '', `${f.name} · ${format(f.elevation || 0)} м`); b.type='button'; b.setAttribute('aria-pressed', String(f.id === selectedId)); b.addEventListener('click', () => { viewMode='wall'; activeWall=f.wall; selectFurniture(f.id); }); stacked.append(b); });
   }
-  document.querySelector('#furniture-number').textContent = `0${room.furniture.indexOf(furniture) + 1}`;
   document.querySelector('#furniture-name').textContent = furniture.name;
   const count = itemsOf(furniture).length;
   document.querySelector('#item-count').textContent = `${count} ${itemWord(count)}`;
-  document.querySelector('#contents-total').textContent = String(count).padStart(2, '0');
   document.querySelector('#furniture-meta').textContent = `${room.name} · длина ${format(furniture.width)} м · ширина ${format(furniture.depth)} м`;
-  // Fixed, application-owned SVG illustration; user data is always rendered with textContent.
-  document.querySelector('#furniture-illustration').innerHTML = '<svg viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="91" rx="36" ry="5" fill="#edf0e5"/><path d="M22 18 71 10 83 19v66l-50 7-11-8V18Z" fill="#e5eadb" stroke="#95a385" stroke-width="1.5"/><path d="m22 18 11 8 50-7M33 26v66M58 23v65M71 10v9" stroke="#95a385" stroke-width="1.5"/><path d="m52 51-1 13m12-14-1 13" stroke="#7c8f6c" stroke-width="2" stroke-linecap="round"/><path d="M28 87v7m49-8v6" stroke="#95a385" stroke-width="2"/></svg>';
-  if (furniture.type !== 'wardrobe') {
-    const shapes = {
-      dresser: '<rect x="20" y="25" width="60" height="58" rx="4" fill="#e9dfc9"/><path d="M20 44h60M20 63h60M46 35h9M46 54h9M46 73h9M26 83v7M74 83v7"/>',
-      desk: '<path d="M13 35h75v9H13z" fill="#e9dfc9"/><path d="M20 44v42M81 44v42M58 44v27h23M58 57h23M67 50h6M67 64h6"/>',
-      shelf: '<rect x="25" y="13" width="50" height="75" rx="3" fill="#e5eadb"/><path d="M25 38h50M25 63h50M31 36V22h8v14M41 36V19h6v17M50 36l-3-14M31 61V47h12v14M49 61V45h15v16M32 86V73h28v13"/>',
-      nightstand: '<rect x="23" y="31" width="54" height="48" rx="4" fill="#e9dfc9"/><path d="M23 55h54M46 43h9M46 67h9M30 79v9M70 79v9"/>',
-      bed: '<rect x="20" y="13" width="60" height="76" rx="6" fill="#e7e5da"/><rect x="26" y="20" width="21" height="16" rx="3" fill="#fffdf5"/><rect x="53" y="20" width="21" height="16" rx="3" fill="#fffdf5"/><path d="M20 43h60M27 89v5M73 89v5"/>',
-    };
-    Object.assign(shapes,{
-      sofa:'<rect x="18" y="29" width="64" height="39" rx="10" fill="#d5dfbf"/><path d="M18 48h64M50 48v20M13 48h12v29H13zM75 48h12v29H75zM20 77v8M80 77v8"/>',
-      armchair:'<rect x="27" y="20" width="46" height="43" rx="12" fill="#d5dfbf"/><path d="M27 48h46M21 46h12v32H21zM67 46h12v32H67zM28 78v9M72 78v9"/>',
-      chair:'<rect x="30" y="14" width="40" height="40" rx="5" fill="#e7d6b5"/><path d="M26 55h48v9H26zM32 64v24M68 64v24M43 21v25M57 21v25"/>',
-      bench:'<path d="M15 45h70v12H15zM22 57v27M78 57v27M22 72h56" fill="#e7d6b5"/>',
-      table:'<rect x="12" y="34" width="76" height="13" rx="4" fill="#e7d6b5"/><path d="M22 47v39M78 47v39"/>',
-      'wall-shelf':'<path d="M13 53h74v9H13zM25 62v20l14-20M75 62v20L61 62" fill="#e7d6b5"/><path d="M25 52V23h9v29M39 52V18h10v34M57 52V31h18v21"/>',
-      chest:'<path d="M18 46q0-25 32-25t32 25v35H18z" fill="#e7d6b5"/><path d="M18 48h64M33 25v55M67 25v55M46 45h8v14h-8z"/>'
-    });
-    const aliases={'bookcase':'shelf','cabinet':'nightstand','shoe-rack':'shelf','rack':'shelf','storage-box':'chest','kitchen-cabinet':'dresser','dining-table':'table','coffee-table':'table','workbench':'desk'};
-    const drawing=shapes[furniture.type] || shapes[aliases[furniture.type]] || shapes.dresser;
-    document.querySelector('#furniture-illustration').innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="#91a080" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${furniture.type==='bed'?`<g transform="rotate(${furniture.rotation} 50 50)">${drawing}</g>`:drawing}</svg>`;
-  }
   ensureSections(furniture);
   renderQuickAdd(furniture);
   const contents = document.querySelector('#contents');
   contents.replaceChildren();
-  if (!count) {
+  if (!count && !furniture.sections.some(section => !section.system)) {
     const empty = element('div', 'empty-contents');
-    empty.append(element('span', '', '▱'), element('h3', '', 'Пока ничего не лежит'), element('p', '', 'Добавьте первую вещь: выберите полку или оставьте её без отдельного места.'));
+    empty.append(element('h3', '', 'Пока нет вещей'));
     contents.append(empty);
   }
   furniture.sections.forEach(section => {
+    if (section.system && !section.items.length) return;
     const group = element('section', 'storage-group');
     const heading = element('div', 'section-heading');
     heading.append(element('h3', '', section.name));
@@ -269,7 +245,7 @@ function renderDetails() {
       heading.append(edit);
     }
     group.append(heading);
-    if (!section.items.length) group.append(element('p', 'section-empty', section.system ? 'Вещи без привязки к полке или ящику.' : 'Здесь пока нет вещей.'));
+    if (!section.items.length) group.append(element('p', 'section-empty', 'Пока пусто'));
     section.items.forEach(item => {
       const row = element('button', `item${item.id === foundItemId ? ' is-found' : ''}`);
       row.type = 'button';
@@ -311,7 +287,7 @@ function renderSearch() {
   }))));
   results.hidden = false;
   document.querySelector('#search-status').textContent = matches.length ? `Найдено: ${matches.length}` : 'Ничего не найдено';
-  if (matches.length) results.append(element('p', 'results-caption', `Найдено: ${matches.length}. Выберите нужное место.`));
+  if (matches.length) results.append(element('p', 'results-caption', `Найдено: ${matches.length}`));
   if (!matches.length) results.append(element('p', 'no-results', 'Ничего не найдено. Проверьте название или попробуйте часть слова.'));
   matches.forEach(({ matchRoom, furniture, section, item }) => {
     const button = element('button', 'search-result');
@@ -343,9 +319,11 @@ search.addEventListener('keydown', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') results.hidden = true;
-  if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('#editor-dialog').open && !document.querySelector('#content-dialog').open && !document.querySelector('#import-dialog').open && !document.querySelector('#genius-dialog').open && !document.querySelector('#estate-dialog').open && !document.querySelector('#start-project-dialog').open && !document.querySelector('#account-dialog').open) { event.preventDefault(); search.focus(); }
+  if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('#editor-dialog').open && !document.querySelector('#content-dialog').open && !document.querySelector('#import-dialog').open && !document.querySelector('#estate-dialog').open && !document.querySelector('#start-project-dialog').open && !document.querySelector('#account-dialog').open) { event.preventDefault(); search.focus(); }
 });
-document.addEventListener('click', event => { if (!event.target.closest('.search-section')) results.hidden = true; });
+document.addEventListener('click', event => {
+  if (!event.target.closest('.search-section, #demo-search')) results.hidden = true;
+});
 function selectRoom(id) {
   movingId = null;
   homeOpen = false; plotOpen = false; viewMode = 'top'; estateMovingId = null;
@@ -360,7 +338,7 @@ function selectRoom(id) {
 }
 function renderRoom() {
   document.querySelector('#workspace').classList.toggle('project-is-empty', !room.id);
-  document.querySelector('.empty-details p').textContent = room.id ? 'Выберите мебель на плане — здесь появятся её отделения и содержимое.' : 'Сначала создайте комнату и добавьте мебель.';
+  document.querySelector('.empty-details p').textContent = room.id ? 'Выберите мебель на плане.' : 'Сначала добавьте комнату.';
   document.querySelector('#edit-room').disabled = !room.id;
   document.querySelector('#new-furniture').disabled = !room.id;
   document.querySelector('#back-to-bedroom').textContent = room.id ? 'Добавить мебель ＋' : 'Перейти в «Мой дом»';
@@ -374,7 +352,6 @@ function renderRoom() {
     if (candidate.id === room.id && !homeOpen) button.setAttribute('aria-current', 'page');
     const label = element('span', 'room-tab-label');
     const roomName = element('span', 'room-tab-name', candidate.name); roomName.title = candidate.name; label.append(roomName);
-    label.append(element('small', '', `${RG.area(candidate).toLocaleString('ru')} м² · ${candidate.furniture.length ? 'мебель на плане' : 'пустая комната'}`));
     button.append(element('span', 'room-symbol', candidate.id === 'bedroom' ? '▧' : candidate.id === 'office' ? '▤' : '⌂'), label, element('span', 'room-count', candidate.furniture.length));
     button.addEventListener('click', () => selectRoom(candidate.id));
     navigation.append(button);
@@ -383,8 +360,6 @@ function renderRoom() {
   document.querySelector('#room-title').textContent = room.name;
   document.querySelector('.card-header p').textContent = `Вид сверху · длина ${format(room.width)} × ширина ${format(room.depth)} м`;
   document.querySelector('#room-area').textContent = `${RG.area(room).toLocaleString('ru')} м²`;
-  const total = room.furniture.flatMap(itemsOf).length;
-  document.querySelector('#room-stats').textContent = `${room.furniture.length} ${room.furniture.length % 10 === 1 && room.furniture.length % 100 !== 11 ? 'место' : [2,3,4].includes(room.furniture.length % 10) && ![12,13,14].includes(room.furniture.length % 100) ? 'места' : 'мест'} хранения · ${total} ${itemWord(total)}`;
   renderPlan();
   renderDetails();
   renderWallView();
@@ -393,7 +368,10 @@ function renderRoom() {
   renderRoomInventory();
   animateNavigation();
 }
-document.querySelector('#back-to-bedroom').addEventListener('click', () => { if (room.id) openEditor('new-furniture'); else { homeOpen = true; renderRoom(); document.querySelector('#new-room').focus(); } });
+document.querySelector('#back-to-bedroom').addEventListener('click', () => {
+  if (room.id) openEditor('new-furniture');
+  else { homeOpen = true; renderRoom(); document.querySelector('#building-floor-overview .primary-button').focus(); }
+});
 
 // Rectangle dimensions describe its current footprint. Rotation swaps width/depth.
 function fits(f,r){return RG.contains(f,r);}
@@ -642,7 +620,6 @@ let contentTarget = null;
 let contentSection = null;
 let contentFurniture = null;
 let locationChoices = [];
-const surpriseName = /шл[еэё]пк/iu;
 function createStoredItem(furniture, section, name, quantity = 1, note = '') {
   if (section.items.length >= limits.itemsPerSection) {
     return `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`;
@@ -671,7 +648,6 @@ quickAdd.addEventListener('submit', event => {
   quickName.value = '';
   commit(`Вещь «${name}» добавлена в «${section.name}».`);
   quickName.focus({ preventScroll: true });
-  if (surpriseName.test(name.normalize('NFKC'))) showGenius();
 });
 quickName.addEventListener('input', () => { quickError.textContent = ''; });
 quickSection.addEventListener('change', () => { quickError.textContent = ''; });
@@ -710,8 +686,6 @@ document.querySelector('#content-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = document.querySelector('#content-name').value.trim();
   const error = document.querySelector('#content-error');
-  const surprise = contentMode === 'item' && surpriseName.test(name.normalize('NFKC')) &&
-    (!contentTarget || !surpriseName.test(contentTarget.name.normalize('NFKC')));
   const max = contentMode === 'section' ? 60 : 80;
   if (!name || name.length > max) { error.textContent = `Введите название от 1 до ${max} символов.`; return; }
   if (contentMode === 'section') {
@@ -747,7 +721,6 @@ document.querySelector('#content-form').addEventListener('submit', event => {
     if (location.furniture.wall) { activeWall = location.furniture.wall; viewMode = 'wall'; } else viewMode = 'top';
   }
   contentDialog.close(); commit('Содержимое сохранено в этом браузере.');
-  if (surprise) showGenius();
 });
 document.querySelector('#remove-content').addEventListener('click', () => {
   if (!contentTarget) return;
@@ -871,7 +844,6 @@ function renderWallView() {
   document.querySelector('#wall-tools').hidden = !wallView;
   document.querySelector('#wall-workspace').hidden = !wallView;
   document.querySelector('.plan-stage').hidden = wallView;
-  document.querySelector('.plan-footer').hidden = wallView;
   document.querySelector('#room-title').textContent = wallView ? WG.labels[activeWall] : 'План сверху';
   document.querySelector('.card-header p').textContent = wallView ? 'Вид из центра комнаты' : `Вид сверху · длина ${format(room.width)} × ширина ${format(room.depth)} м`;
   const plan = document.querySelector('#floor-plan');
@@ -964,9 +936,9 @@ function renderFloorPlan(building, ownRooms) {
   const header = element('div', 'floor-plan-heading');
   const title = element('div');
   title.append(element('h2', '', `План · ${floorLabel(activeFloor)}`),
-    element('p', '', `${building.name} · ${format(base.width)} × ${format(base.depth)} м`));
+    element('p', '', `${format(base.width)} × ${format(base.depth)} м`));
   const actions = element('div', 'floor-plan-actions');
-  actions.append(estateButton('＋ Добавить комнату', () => openEditor('new-room'), 'primary-button'),
+  actions.append(estateButton('＋ Добавить комнату', () => openEditor('new-room'), 'primary-button add-button'),
     estateButton('＋ Добавить этаж', () => {
       let nextFloor = 2;
       while (building.floors.includes(nextFloor)) nextFloor++;
@@ -974,7 +946,7 @@ function renderFloorPlan(building, ownRooms) {
       building.floors.sort((a, b) => a - b);
       openBuilding(building.id, nextFloor);
       document.querySelector('#floor-navigation').focus({ preventScroll: true });
-    }));
+    }, 'add-button'));
   if (activeFloor !== 1 && !ownRooms.length) {
     actions.append(estateButton('Удалить пустой этаж', () => {
       building.floors.splice(building.floors.indexOf(activeFloor), 1);
@@ -989,30 +961,33 @@ function renderFloorPlan(building, ownRooms) {
   plan.style.maxHeight = 'none';
   overview.append(header, plan);
   if (!ownRooms.length) {
-    overview.append(element('p', 'building-plan-note', 'На этаже пока нет комнат. Добавьте первую комнату, чтобы увидеть её на плане.'));
+    overview.append(element('p', 'building-plan-note', 'На этаже пока нет комнат.'));
   } else if (placed.length < ownRooms.length) {
     overview.append(element('p', 'building-plan-note', `На плане ${placed.length} из ${ownRooms.length} комнат. Остальные можно разместить через «Параметры комнаты».`));
   }
 }
 function renderHome() {
   const ownRooms = floorRooms(), building = activeBuilding();
+  document.querySelector('#demo-shortcuts').hidden = !isCozyDemo || !homeOpen || plotOpen || building.id !== 'main-house';
   const workspace = document.querySelector('#workspace'); workspace.classList.toggle('home-view', homeOpen && !plotOpen);
   document.querySelector('#home-overview').hidden = !homeOpen || plotOpen;
   document.querySelector('#home-illustration').hidden = !homeOpen || plotOpen;
   document.querySelector('#home-illustration h1').textContent = building.name;
   document.querySelector('#home-illustration').classList.toggle('outbuilding-hero', building.id !== 'main-house');
   const heroImage = document.querySelector('#home-illustration img');
-  const imagePath = building.id === 'main-house' ? 'assets/hobbit-home.png' : 'assets/hobbit-workshop.png';
-  if (heroImage.getAttribute('src') !== imagePath) heroImage.src = imagePath;
-  heroImage.alt = building.id === 'main-house' ? 'Уютный домик в холме с большим деревом' : building.kind==='gazebo'?'Уютная садовая постройка':'Деревянная мастерская в саду';
+  const illustration = building.id === 'main-house' ? 'home' : building.kind === 'gazebo' ? 'gazebo' : 'workshop';
+  const illustrationAlt = {
+    home: 'Дом в холме с круглой дверью и большим деревом',
+    gazebo: 'Круглая деревянная беседка с плавными арками',
+    workshop: 'Деревянная постройка в саду',
+  };
+  heroImage.dataset.illustration = illustration;
+  RoomoryTheme.renderIllustration(heroImage);
+  heroImage.alt = illustrationAlt[illustration];
   document.querySelector('#home-overview').setAttribute('aria-label', `${building.name}, ${floorLabel(activeFloor)}, комнаты`);
   document.querySelector('#home-button').setAttribute('aria-pressed', String(!plotOpen && activeBuildingId === 'main-house'));
-  document.querySelector('.nav-active').classList.toggle('is-idle', homeOpen);
   document.querySelector('#page-title').textContent = homeOpen ? building.name : room.name;
-  const count = `${floorLabel(activeFloor)} · Комнат: ${ownRooms.length} · Мебели: ${ownRooms.flatMap(r => r.furniture).length} · Вещей: ${ownRooms.flatMap(r => r.furniture.flatMap(itemsOf)).length}`;
-  document.querySelector('#page-subtitle').textContent = homeOpen ? count : 'План и места хранения';
   document.querySelector('.room-summary>span').textContent = homeOpen ? 'общая площадь комнат' : 'площадь комнаты';
-  document.querySelector('#home-summary').textContent = count;
   document.querySelector('#room-area').textContent = homeOpen ? `${format(ownRooms.reduce((sum, r) => sum + RG.area(r), 0))} м²` : `${format(RG.area(room))} м²`;
   document.querySelector('#breadcrumb-building').textContent = plotOpen ? 'Мой участок' : building.name;
   document.querySelector('#breadcrumb-room').textContent = plotOpen ? 'Обзор' : homeOpen ? floorLabel(activeFloor) : `${floorLabel(activeFloor)} / ${room.name}`;
@@ -1021,17 +996,14 @@ function renderHome() {
   ownRooms.forEach(candidate => {
     const card = element('button', 'home-room-card'); card.type = 'button';
     const preview = element('div', 'home-mini-plan'); preview.setAttribute('aria-hidden', 'true'); drawMiniPlan(preview, candidate, false);
-    card.append(preview, element('h2', '', candidate.name), element('p', '', `${format(RG.area(candidate))} м² · Мебель: ${candidate.furniture.length} · Вещи: ${candidate.furniture.flatMap(itemsOf).length}`), element('span', 'home-open', 'Открыть комнату ↗'));
+    const arrow = element('span', 'home-open', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    const count = candidate.furniture.flatMap(itemsOf).length;
+    card.append(preview, element('h2', '', candidate.name), element('p', '', `${format(RG.area(candidate))} м² · ${count} ${itemWord(count)}`), arrow);
     card.addEventListener('click', () => selectRoom(candidate.id)); overview.append(card);
   });
 }
 document.querySelector('#home-button').addEventListener('click', () => openBuilding('main-house'));
-document.querySelector('.nav-active').addEventListener('click', event => {
-  event.preventDefault();
-  if (room.id) selectRoom(room.id);
-  else if (floorRooms().length) selectRoom(floorRooms()[0].id);
-  else openBuilding(activeBuildingId);
-});
 document.querySelector('#view-top').addEventListener('click', () => { viewMode = 'top'; renderRoom(); });
 document.querySelector('#view-wall').addEventListener('click', () => { viewMode = 'wall'; const f = currentFurniture(); if (f?.wall) activeWall = f.wall; renderRoom(); });
 document.querySelector('#show-object-wall').addEventListener('click', () => { const f = currentFurniture(); if (!f?.wall) return; activeWall = f.wall; viewMode = 'wall'; renderRoom(); });
@@ -1072,18 +1044,6 @@ function animateNavigation() {
   if (lastSpaceKey !== null && spaceKey !== lastSpaceKey) window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
   lastRouteKey = routeKey; lastSpaceKey = spaceKey;
 }
-const geniusDialog = document.querySelector('#genius-dialog');
-function showGenius() {
-  if (!geniusDialog.open) geniusDialog.showModal();
-  document.querySelector('#dismiss-genius').focus();
-}
-for (const id of ['close-genius', 'dismiss-genius']) document.querySelector(`#${id}`).addEventListener('click', () => geniusDialog.close());
-geniusDialog.addEventListener('click', event => {
-  if (event.target !== geniusDialog) return;
-  const rect = geniusDialog.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) geniusDialog.close();
-});
-geniusDialog.addEventListener('close', () => document.querySelector('#add-item')?.focus({ preventScroll: true }));
 // Plot editor. Existing room/furniture editors remain scoped to activeBuildingId.
 const estateDialog = document.querySelector('#estate-dialog');
 let estateEdit = null;
@@ -1105,7 +1065,7 @@ function renderEstate() {
   document.querySelector('#plot-button').setAttribute('aria-pressed', String(plotOpen));
   document.querySelector('#room-navigation').hidden = plotOpen;
   document.querySelector('.rooms-heading').hidden = plotOpen;
-  document.querySelector('#new-room').hidden = plotOpen;
+  document.querySelector('#new-room').hidden = plotOpen || homeOpen;
   document.querySelector('#floor-navigation-label').hidden = plotOpen;
   setFloorOptions(floorNavigation, activeBuilding(), activeFloor);
   document.querySelector('#new-room').title = `Добавить комнату в «${activeBuilding().name}», ${floorLabel(activeFloor)}`;
@@ -1115,7 +1075,6 @@ function renderEstate() {
     button.append(element('span', '', b.kind === 'garage' ? '▱' : '⌂'), element('span', '', b.name), element('small', '', rooms.filter(r => r.buildingId === b.id).length));
     button.setAttribute('aria-pressed', String(!plotOpen && activeBuildingId === b.id)); nav.append(button);
   });
-  document.querySelector('#plot-summary').textContent = `Построек: ${buildings.length} · Деревьев: ${trees.filter(t=>!t.kind||t.kind==='tree').length} · Уличной мебели: ${trees.filter(outdoor).length} · ${format(plot.width*plot.depth)} м²`;
   document.querySelector('#plot-dimensions').textContent = `Длина ${format(plot.width)} × ширина ${format(plot.depth)} м`;
   const plan = document.querySelector('#plot-plan'); plan.replaceChildren();
   plan.style.aspectRatio = `${plot.width} / ${plot.depth}`;
@@ -1135,9 +1094,9 @@ function renderEstate() {
     const card = element('section', `estate-building-card${moving ? ' is-moving' : ''}`);
     const title = estateButton(b.name, () => openBuilding(b.id), 'estate-building-title');
     const own = rooms.filter(r => r.buildingId === b.id);
-    card.append(title, element('p','',`Этажей: ${b.floors.length} · Комнат: ${own.length} · Вещей: ${own.flatMap(r=>r.furniture.flatMap(itemsOf)).length}`));
+    card.append(title);
     const actions = element('div','estate-actions');
-    actions.append(estateButton('Открыть комнаты ↗',()=>openBuilding(b.id),'estate-open'), estateButton('Параметры',()=>openEstate(b.id)), estateButton(moving?'Зафиксировать':'Переместить',()=>{estateMovingId=moving?null:b.id;renderEstate(); if(!moving) document.querySelector(`[data-building-id="${b.id}"]`)?.focus({preventScroll:true});}));
+    actions.append(estateButton('Параметры',()=>openEstate(b.id)), estateButton(moving?'Зафиксировать':'Переместить',()=>{estateMovingId=moving?null:b.id;renderEstate(); if(!moving) document.querySelector(`[data-building-id="${b.id}"]`)?.focus({preventScroll:true});}));
     if (moving) {
       const controls = element('div','estate-move-controls');
       [['←',-.5,0],['↑',0,-.5],['↓',0,.5],['→',.5,0]].forEach(([label,dx,dy])=>{const arrow=estateButton(label,()=>moveBuilding(b,dx,dy));arrow.setAttribute('aria-label',`${b.name}: сдвинуть ${label} на 0,5 м`);controls.append(arrow);});
@@ -1496,16 +1455,54 @@ function openProjectStart(first=false){
   document.querySelector('#start-project-error').textContent='';startProjectDialog.showModal();document.querySelector('#confirm-start-project').focus();
 }
 document.querySelector('#new-project').addEventListener('click',()=>openProjectStart());
+const projectTools = document.querySelector('#project-tools');
+document.addEventListener('click', event => {
+  if (!projectTools.open) return;
+  if (event.target.closest('.project-menu button')) {
+    projectTools.open = false;
+    if (!document.activeElement.closest('dialog[open]')) projectTools.querySelector('summary').focus();
+  } else if (!projectTools.contains(event.target)) projectTools.open = false;
+});
+projectTools.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !projectTools.open) return;
+  projectTools.open = false;
+  projectTools.querySelector('summary').focus();
+});
 document.querySelector('#start-project-export').addEventListener('click',exportProject);
 document.querySelector('#cancel-start-project').addEventListener('click', () => {
   startProjectDialog.close();
   if (isFirstProjectStart) location.assign(document.querySelector('#demo-link').href);
 });
-document.querySelector('#confirm-start-project').addEventListener('click',()=>{
-  const empty=RoomoryData.validate({version:1,...RoomoryEstate.defaults(),activeBuildingId:'main-house',rooms:[],roomId:null,selectedId:null});
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(empty));}catch{document.querySelector('#start-project-error').textContent='Браузер не смог сохранить новый проект. Текущий проект не заменён.';return;}
-  rooms.splice(0);buildings.splice(0,buildings.length,...empty.buildings);trees.splice(0);plot=empty.plot;activeBuildingId='main-house';activeFloor=1;room=emptyProjectRoom();selectedId=null;movingId=null;foundItemId=null;estateMovingId=null;storageReadFailed=false;hasSavedProject=true;viewMode='top';homeOpen=true;plotOpen=false;
-  search.value='';results.hidden=true;document.querySelector('#search-status').textContent='';document.querySelector('#storage-status').hidden=true;startProjectDialog.close();renderRoom();notify('Пустой проект создан. Добавьте первую комнату кнопкой слева.');
+function createEmptyProject(openPlot = false) {
+  const empty = RoomoryData.validate({ version: 1, rooms: [] });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(empty)); }
+  catch { throw new Error('Браузер не смог сохранить новый проект. Текущий проект сохранён.'); }
+  rooms.splice(0);
+  buildings.splice(0, buildings.length, ...empty.buildings);
+  trees.splice(0);
+  plot = empty.plot;
+  activeBuildingId = empty.activeBuildingId;
+  activeFloor = empty.activeFloor;
+  room = emptyProjectRoom();
+  selectedId = movingId = foundItemId = estateMovingId = null;
+  storageReadFailed = false;
+  hasSavedProject = true;
+  viewMode = 'top';
+  homeOpen = !openPlot;
+  plotOpen = openPlot;
+  search.value = '';
+  results.hidden = true;
+  document.querySelector('#search-status').textContent = '';
+  document.querySelector('#storage-status').hidden = true;
+  renderRoom();
+}
+function initializeProjectAfterRegistration() {
+  if (!hasSavedProject && !storageReadFailed && localStorage.getItem(STORAGE_KEY) === null) createEmptyProject(true);
+}
+document.querySelector('#confirm-start-project').addEventListener('click', () => {
+  try { createEmptyProject(); }
+  catch (error) { document.querySelector('#start-project-error').textContent = error.message; return; }
+  startProjectDialog.close();
 });
 
 function roomCutFromEditor(){const corner=document.querySelector('#room-cut-corner').value;return corner?{corner,length:document.querySelector('#room-cut-length').valueAsNumber,width:document.querySelector('#room-cut-width').valueAsNumber}:null;}
@@ -1603,12 +1600,16 @@ function appendDoor(container,r,d){
 }
 
 if (isCozyDemo) {
-  document.querySelector('.demo-badge').textContent = 'Демо · Уютный дом';
   document.querySelector('#show-account').hidden = true;
   const link = document.querySelector('#demo-link');
   link.textContent = 'Мой проект';
   link.href = './';
   link.removeAttribute('target');
+  document.querySelector('#demo-search').addEventListener('click', () => {
+    search.value = 'плед';
+    search.focus();
+    renderSearch();
+  });
 }
 const requestedView = new URLSearchParams(location.search);
 const requestedRoom = rooms.find(candidate => candidate.id === requestedView.get('room'));

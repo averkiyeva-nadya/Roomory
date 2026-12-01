@@ -17,6 +17,10 @@ const RoomoryData = (() => {
   });
   const furnitureCatalog=typeof module!=='undefined'?require('./furniture.js'):RoomoryFurniture;
   const types = new Set(furnitureCatalog.types);
+  const retiredFurniture = new Map([
+    ['cabinet', { type: 'wardrobe', height: .9 }],
+    ['workbench', { type: 'desk', height: .9 }],
+  ]);
   function validate(input, backup = false) {
     const fail = message => { throw new Error(message); };
     const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -81,11 +85,14 @@ const RoomoryData = (() => {
       if (!Number.isFinite(result.wallHeight) || result.wallHeight < .5 || result.wallHeight > 10) fail(`${where}: высота стен должна быть от 0,5 до 10 м.`);
       result.furniture = list(r.furniture, limits.furniturePerRoom, where).map((f, fi) => {
         const place = `${where}, мебель ${fi + 1}`;
-        if (!object(f) || !types.has(f.type)) fail(`${place}: неизвестный тип мебели.`);
-        const item = { id: id(f.id, place), name: text(f.name, 60, place), type: f.type, width: size(f.width, place), depth: size(f.depth, place), x: f.x, y: f.y, rotation: f.rotation };
+        if (!object(f)) fail(`${place}: неизвестный тип мебели.`);
+        const retired = retiredFurniture.get(f.type);
+        const type = retired?.type ?? f.type;
+        if (!types.has(type)) fail(`${place}: неизвестный тип мебели.`);
+        const item = { id: id(f.id, place), name: text(f.name, 60, place), type, width: size(f.width, place), depth: size(f.depth, place), x: f.x, y: f.y, rotation: f.rotation };
         if (!Number.isFinite(f.x) || !Number.isFinite(f.y) || f.x < 0 || f.y < 0 || f.x + f.width > r.width + 1e-8 || f.y + f.depth > r.depth + 1e-8) fail(`${place}: мебель выходит за границы комнаты.`);
         if (![0, 90, 180, 270].includes(f.rotation)) fail(`${place}: угол должен быть 0, 90, 180 или 270°.`);
-        item.wall = f.wall ?? null; item.height = f.height ?? walls.heightOf(f); item.elevation = f.elevation ?? 0;
+        item.wall = f.wall ?? null; item.height = f.height ?? retired?.height ?? walls.heightOf(item); item.elevation = f.elevation ?? 0;
         if (item.wall !== null && !Object.hasOwn(walls.labels, item.wall)) fail(`${place}: неизвестная стена.`);
         if (!walls.valid(item, result)) fail(`${place}: мебель выходит за контур комнаты, попадает в вырез или не помещается по высоте.`);
         if (item.wall) { const pinned = walls.pin(item, result); if (Math.abs(pinned.x - item.x) > 1e-6 || Math.abs(pinned.y - item.y) > 1e-6) fail(`${place}: положение мебели не совпадает с выбранной стеной.`); }

@@ -17,11 +17,14 @@ const RoomoryDemo={
       "width": 12,
       "depth": 10,
       "rotation": 0,
-      "floors": [1, 2]
+      "floors": [
+        1,
+        2
+      ]
     },
     {
       "id": "cozy-workshop",
-      "name": "Садовая мастерская",
+      "name": "Мастерская",
       "kind": "shed",
       "shape": "rectangle",
       "x": 21,
@@ -32,13 +35,28 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-gazebo",
-      "name": "Беседка для чая",
+      "name": "Беседка",
       "kind": "gazebo",
-      "shape": "rectangle",
+      "shape": "ellipse",
       "x": 20,
       "y": 16,
       "width": 5,
       "depth": 5,
+      "rotation": 0
+    },
+    {
+      "id": "cozy-garage",
+      "name": "Гараж",
+      "kind": "garage",
+      "shape": "l",
+      "shapeParams": {
+        "c": 0.75,
+        "d": 0.5
+      },
+      "x": 20,
+      "y": 9,
+      "width": 8,
+      "depth": 6,
       "rotation": 0
     }
   ],
@@ -75,7 +93,7 @@ const RoomoryDemo={
     {
       "id": "cozy-garden-table",
       "kind": "table",
-      "name": "Стол для летних завтраков",
+      "name": "Садовый стол",
       "x": 25,
       "y": 17,
       "width": 2,
@@ -87,7 +105,7 @@ const RoomoryDemo={
   "rooms": [
     {
       "id": "cozy-room-16",
-      "name": "Гостиная у камина",
+      "name": "Гостиная",
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
@@ -102,7 +120,7 @@ const RoomoryDemo={
       "furniture": [
         {
           "id": "cozy-furniture-4",
-          "name": "Льняной диван",
+          "name": "Диван",
           "type": "sofa",
           "x": 0.4,
           "y": 1,
@@ -149,7 +167,7 @@ const RoomoryDemo={
               "items": [
                 {
                   "id": "cozy-item-6",
-                  "name": "Хоббит",
+                  "name": "Книга",
                   "quantity": 1,
                   "note": "Подарочное издание",
                   "icon": "▣"
@@ -212,7 +230,7 @@ const RoomoryDemo={
         },
         {
           "id": "cozy-furniture-15",
-          "name": "Кресло для чтения",
+          "name": "Кресло",
           "type": "armchair",
           "x": 4.6,
           "y": 0.4,
@@ -230,7 +248,7 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-room-31",
-      "name": "Спальня под крышей",
+      "name": "Спальня",
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
@@ -245,7 +263,7 @@ const RoomoryDemo={
       "furniture": [
         {
           "id": "cozy-furniture-20",
-          "name": "Дубовая кровать",
+          "name": "Кровать",
           "type": "bed",
           "x": 2,
           "y": 0.4,
@@ -361,7 +379,7 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-room-45",
-      "name": "Кабинет картографа",
+      "name": "Кабинет",
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
@@ -408,7 +426,7 @@ const RoomoryDemo={
         },
         {
           "id": "cozy-furniture-39",
-          "name": "Полка с камерой",
+          "name": "Нижняя полка",
           "type": "shelf",
           "x": 1,
           "y": 0,
@@ -443,7 +461,7 @@ const RoomoryDemo={
         },
         {
           "id": "cozy-furniture-43",
-          "name": "Полка с архивом",
+          "name": "Верхняя полка",
           "type": "shelf",
           "x": 1,
           "y": 0,
@@ -464,7 +482,7 @@ const RoomoryDemo={
                 },
                 {
                   "id": "cozy-item-42",
-                  "name": "Карта Средиземья",
+                  "name": "Атлас",
                   "quantity": 1,
                   "note": "В тубусе",
                   "icon": "▣"
@@ -496,7 +514,7 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-room-56",
-      "name": "Кухня и чайная",
+      "name": "Кухня",
       "width": 6,
       "depth": 5,
       "buildingId": "main-house",
@@ -511,7 +529,7 @@ const RoomoryDemo={
       "furniture": [
         {
           "id": "cozy-furniture-51",
-          "name": "Чайный шкаф",
+          "name": "Кухонный шкаф",
           "type": "wardrobe",
           "x": 0.2,
           "y": 0.2,
@@ -605,7 +623,7 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-room-57",
-      "name": "Инструменты и семена",
+      "name": "Инструментальная",
       "buildingId": "cozy-workshop",
       "buildingRect": {
         "x": 0,
@@ -618,7 +636,7 @@ const RoomoryDemo={
       "furniture": [
         {
           "id": "cozy-furniture-64",
-          "name": "Стеллаж садовника",
+          "name": "Стеллаж",
           "type": "shelf",
           "x": 0.2,
           "y": 0.2,
@@ -654,7 +672,7 @@ const RoomoryDemo={
                   "id": "cozy-item-62",
                   "name": "Семена лаванды",
                   "quantity": 4,
-                  "note": "Для клумбы у беседки",
+                  "note": "Запас на весну",
                   "icon": "▣"
                 },
                 {
@@ -672,7 +690,7 @@ const RoomoryDemo={
     },
     {
       "id": "cozy-room-65",
-      "name": "Чайный уголок",
+      "name": "Зона отдыха",
       "buildingId": "cozy-gazebo",
       "buildingRect": {
         "x": 0.2,
@@ -685,7 +703,7 @@ const RoomoryDemo={
       "furniture": [
         {
           "id": "cozy-furniture-69",
-          "name": "Скамья с сундуком",
+          "name": "Скамья с ящиком",
           "type": "bench",
           "x": 0.2,
           "y": 0.2,
@@ -709,6 +727,450 @@ const RoomoryDemo={
                   "name": "Подушка",
                   "quantity": 4,
                   "note": "Убрать в мастерскую перед дождём",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-entry",
+      "name": "Прихожая",
+      "width": 6,
+      "depth": 5,
+      "buildingId": "main-house",
+      "floor": 1,
+      "buildingRect": {
+        "x": 0,
+        "y": 0.5,
+        "width": 0.5,
+        "depth": 0.5
+      },
+      "door": {
+        "wall": "north",
+        "offset": 2.8,
+        "width": 0.9
+      },
+      "furniture": [
+        {
+          "id": "cozy-entry-shoes",
+          "name": "Обувница",
+          "type": "shoe-rack",
+          "x": 0.2,
+          "y": 0.25,
+          "width": 1.8,
+          "depth": 0.4,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-entry-shoes-section",
+              "name": "Нижняя полка",
+              "items": [
+                {
+                  "id": "cozy-entry-shoes-item-1",
+                  "name": "Кроссовки",
+                  "quantity": 2,
+                  "note": "Две пары",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-entry-shoes-item-2",
+                  "name": "Сапоги",
+                  "quantity": 1,
+                  "note": "Зимние",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cozy-entry-dresser",
+          "name": "Комод",
+          "type": "dresser",
+          "x": 4.9,
+          "y": 3.3,
+          "width": 0.55,
+          "depth": 1.4,
+          "rotation": 90,
+          "sections": [
+            {
+              "id": "cozy-entry-dresser-section",
+              "name": "Верхний ящик",
+              "items": [
+                {
+                  "id": "cozy-entry-dresser-item-1",
+                  "name": "Ключи",
+                  "quantity": 1,
+                  "note": "Запасной комплект",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-entry-dresser-item-2",
+                  "name": "Фонарик",
+                  "quantity": 1,
+                  "note": "С батарейками",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-pantry",
+      "name": "Кладовая",
+      "width": 6,
+      "depth": 5,
+      "buildingId": "main-house",
+      "floor": 1,
+      "buildingRect": {
+        "x": 0.5,
+        "y": 0.5,
+        "width": 0.5,
+        "depth": 0.5
+      },
+      "door": {
+        "wall": "north",
+        "offset": 2.8,
+        "width": 0.9
+      },
+      "furniture": [
+        {
+          "id": "cozy-pantry-shelf",
+          "name": "Стеллаж",
+          "type": "shelf",
+          "x": 0.2,
+          "y": 0.25,
+          "width": 2.4,
+          "depth": 0.55,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-pantry-shelf-section",
+              "name": "Средняя полка",
+              "items": [
+                {
+                  "id": "cozy-pantry-shelf-item-1",
+                  "name": "Чемодан",
+                  "quantity": 1,
+                  "note": "Серый",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-pantry-shelf-item-2",
+                  "name": "Удлинитель",
+                  "quantity": 2,
+                  "note": "Три и пять метров",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cozy-pantry-box",
+          "name": "Контейнер",
+          "type": "storage-box",
+          "x": 4,
+          "y": 3.4,
+          "width": 1.5,
+          "depth": 0.9,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-pantry-box-section",
+              "name": "Коробка № 1",
+              "items": [
+                {
+                  "id": "cozy-pantry-box-item-1",
+                  "name": "Ёлочные игрушки",
+                  "quantity": 12,
+                  "note": "В бумажных пакетах",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-pantry-box-item-2",
+                  "name": "Гирлянда",
+                  "quantity": 2,
+                  "note": "Для ёлки и окна",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-kids",
+      "name": "Детская",
+      "width": 6,
+      "depth": 5,
+      "buildingId": "main-house",
+      "floor": 2,
+      "buildingRect": {
+        "x": 0,
+        "y": 0.5,
+        "width": 0.5,
+        "depth": 0.5
+      },
+      "door": {
+        "wall": "north",
+        "offset": 2.8,
+        "width": 0.9
+      },
+      "furniture": [
+        {
+          "id": "cozy-kids-desk",
+          "name": "Письменный стол",
+          "type": "desk",
+          "x": 3.8,
+          "y": 0.35,
+          "width": 1.6,
+          "depth": 0.7,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-kids-desk-section",
+              "name": "Верхний ящик",
+              "items": [
+                {
+                  "id": "cozy-kids-desk-item-1",
+                  "name": "Фломастеры",
+                  "quantity": 10,
+                  "note": "В пенале",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-kids-desk-item-2",
+                  "name": "Тетрадь",
+                  "quantity": 3,
+                  "note": "В клетку",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cozy-kids-chest",
+          "name": "Сундук",
+          "type": "chest",
+          "x": 0.3,
+          "y": 3.6,
+          "width": 1.5,
+          "depth": 0.8,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-kids-chest-section",
+              "name": "Отделение для игр",
+              "items": [
+                {
+                  "id": "cozy-kids-chest-item-1",
+                  "name": "Конструктор",
+                  "quantity": 2,
+                  "note": "Два набора",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-kids-chest-item-2",
+                  "name": "Мяч",
+                  "quantity": 1,
+                  "note": "Синий",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-closet",
+      "name": "Гардеробная",
+      "width": 6,
+      "depth": 5,
+      "buildingId": "main-house",
+      "floor": 2,
+      "buildingRect": {
+        "x": 0.5,
+        "y": 0.5,
+        "width": 0.5,
+        "depth": 0.5
+      },
+      "door": {
+        "wall": "north",
+        "offset": 2.8,
+        "width": 0.9
+      },
+      "furniture": [
+        {
+          "id": "cozy-closet-wardrobe",
+          "name": "Шкаф",
+          "type": "wardrobe",
+          "x": 0.25,
+          "y": 0.25,
+          "width": 2.4,
+          "depth": 0.65,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-closet-wardrobe-section",
+              "name": "Верхняя полка",
+              "items": [
+                {
+                  "id": "cozy-closet-wardrobe-item-1",
+                  "name": "Спортивная сумка",
+                  "quantity": 1,
+                  "note": "Чёрная",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-closet-wardrobe-item-2",
+                  "name": "Зимние вещи",
+                  "quantity": 4,
+                  "note": "В тканевом чехле",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cozy-closet-rack",
+          "name": "Вешалка",
+          "type": "rack",
+          "x": 4.95,
+          "y": 1.1,
+          "width": 0.5,
+          "depth": 1.8,
+          "rotation": 90,
+          "sections": [
+            {
+              "id": "cozy-closet-rack-section",
+              "name": "На вешалке",
+              "items": [
+                {
+                  "id": "cozy-closet-rack-item-1",
+                  "name": "Куртка",
+                  "quantity": 2,
+                  "note": "Демисезонные",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-garage-bay",
+      "name": "Гараж",
+      "width": 6,
+      "depth": 6,
+      "buildingId": "cozy-garage",
+      "buildingRect": {
+        "x": 0,
+        "y": 0,
+        "width": 0.75,
+        "depth": 1
+      },
+      "door": {
+        "wall": "south",
+        "offset": 1.5,
+        "width": 3
+      },
+      "furniture": [
+        {
+          "id": "cozy-garage-shelf",
+          "name": "Стеллаж",
+          "type": "shelf",
+          "x": 0.25,
+          "y": 0.3,
+          "width": 2,
+          "depth": 0.6,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-garage-shelf-section",
+              "name": "Нижняя полка",
+              "items": [
+                {
+                  "id": "cozy-garage-shelf-item-1",
+                  "name": "Насос",
+                  "quantity": 1,
+                  "note": "Для велосипеда",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-garage-shelf-item-2",
+                  "name": "Кабель",
+                  "quantity": 1,
+                  "note": "Пять метров",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-garage-shelf-item-3",
+                  "name": "Фонарик",
+                  "quantity": 1,
+                  "note": "Аккумуляторный",
+                  "icon": "▣"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-garage-storage",
+      "name": "Хранение",
+      "width": 2,
+      "depth": 3,
+      "buildingId": "cozy-garage",
+      "buildingRect": {
+        "x": 0.75,
+        "y": 0.5,
+        "width": 0.25,
+        "depth": 0.5
+      },
+      "door": {
+        "wall": "west",
+        "offset": 0.3,
+        "width": 0.8
+      },
+      "furniture": [
+        {
+          "id": "cozy-garage-box",
+          "name": "Контейнер",
+          "type": "storage-box",
+          "x": 0.65,
+          "y": 1.75,
+          "width": 1.15,
+          "depth": 0.85,
+          "rotation": 0,
+          "sections": [
+            {
+              "id": "cozy-garage-box-section",
+              "name": "Коробка № 2",
+              "items": [
+                {
+                  "id": "cozy-garage-box-item-1",
+                  "name": "Инструменты",
+                  "quantity": 1,
+                  "note": "Набор ключей и отвёрток",
+                  "icon": "▣"
+                },
+                {
+                  "id": "cozy-garage-box-item-2",
+                  "name": "Крепёж",
+                  "quantity": 3,
+                  "note": "Три небольшие упаковки",
                   "icon": "▣"
                 }
               ]

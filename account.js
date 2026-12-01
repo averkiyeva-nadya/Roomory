@@ -128,10 +128,15 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    const registering = authMode === 'register';
     await run(async () => {
       account = await request(authMode, 'POST', { username: name.value, password: password.value });
       form.reset();
       setAuthMode('login');
+      if (registering) {
+        initializeProjectAfterRegistration();
+        if (dialog.open) dialog.close();
+      }
     });
     if (dialog.open && account?.username) (load.disabled ? save : load).focus();
   });
