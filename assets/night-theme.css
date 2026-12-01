@@ -40,7 +40,8 @@
 }
 :root[data-theme="night"] :is(h1, h2, h3, .brand, .page-heading h1, .room-summary strong, .details-title h2, .home-room-card h2, .dialog-header h2, .storage-group h3, .empty-room h3, .empty-details h2, .empty-contents h3) { color: var(--ink); }
 :root[data-theme="night"] :is(.brand-dot, .search-icon, .home-open, .room-symbol, .sidebar .home-name > span:last-child) { color: var(--green); }
-:root[data-theme="night"] :is(.sidebar, .topbar, .contents-heading, .object-controls, .stacked-items, #account-replacement) { border-color: var(--line); }
+:root[data-theme="night"] :is(.sidebar, .topbar, .object-controls, .stacked-items, #account-replacement, .garden-tools) { border-color: var(--line); }
+:root[data-theme="night"] .details-card .object-controls { background: var(--night-field); }
 :root[data-theme="night"] .sidebar { background: #121f35; }
 :root[data-theme="night"] .brand-house { filter: drop-shadow(0 1px 5px #ebc78a33); }
 :root[data-theme="night"] :is(.sidebar .home-name, .building-nav, .room-tab) { color: var(--ink); background: transparent; border-color: transparent; }
@@ -80,16 +81,21 @@
   background: var(--night-field);
   border-color: var(--line);
 }
-:root[data-theme="night"] :is(.card-header p, .room-summary > span, .floor-plan-heading p, .furniture-meta, .scale-label, .dimension, .plan-north, .home-room-card p, .contents-heading, .section-empty, .item-note, .item small, .search-result small, .search-status, .results-caption, .no-results, .object-controls p, .stacked-items p, .empty-details p, .wall-empty, .wall-scale, .wall-floor-label, .wall-context p, .mini-caption, .plot-plan-header, .plot-plan-header > span:first-child, .building-label small, .estate-building-card > p, .estate-move-hint, .tree-empty, .inventory-heading p, .inventory-note, .inventory-empty) { color: var(--muted); }
-:root[data-theme="night"] :is(.scale-label, .dimension-top span, .dimension-left span) { background: var(--night-field); border-color: var(--line); }
-:root[data-theme="night"] :is(.dimension-top, .dimension-left, .inventory-table th, .inventory-table td, .inventory-table tr) { border-color: var(--line); }
+:root[data-theme="night"] :is(.card-header p, .room-summary > span, .floor-plan-heading p, .furniture-meta, .scale-label, .home-room-card p, .section-empty, .item-note, .item small, .search-result small, .search-status, .results-caption, .no-results, .object-controls p, .stacked-items p, .empty-details p, .wall-empty, .wall-scale, .wall-floor-label, .wall-context p, .mini-caption, .plot-plan-header, .plot-plan-header > span:first-child, .building-label small, .estate-building-card > p, .estate-move-hint, .inventory-heading p, .inventory-note, .inventory-empty) { color: var(--muted); }
+:root[data-theme="night"] .scale-label { background: var(--night-field); border-color: var(--line); }
+:root[data-theme="night"] :is(.inventory-table th, .inventory-table td, .inventory-table tr) { border-color: var(--line); }
 :root[data-theme="night"] :is(.item-icon, .details-title > span, .level-badge, .empty-details > span) { background: var(--night-raised); color: var(--green); }
 :root[data-theme="night"] .item { background: var(--night-field); color: var(--ink); border-color: var(--line); box-shadow: none; }
 :root[data-theme="night"] .item-name { color: var(--ink); }
 :root[data-theme="night"] .item:hover { background: var(--night-raised); border-color: var(--green); }
 :root[data-theme="night"] .item.is-found { background: #4d3e32; border-color: var(--night-amber); outline-color: var(--night-amber); }
-:root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity, #quick-add #add-item) { color: var(--green); }
-:root[data-theme="night"] :is(.inventory-table th, .inventory-furniture::before, .inventory-place::before, .inventory-note::before) { color: var(--muted); }
+:root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity) { color: var(--green); }
+:root[data-theme="night"] .inventory-table th,
+:root[data-theme="night"] :is(.inventory-furniture, .inventory-place, .inventory-note)::before { color: var(--muted); }
+:root[data-theme="night"] #welcome-title { color: #e8dfcb; }
+:root[data-theme="night"] .welcome-choices > button { background: #152238; border-color: #30415b; color: #e8dfcb; }
+:root[data-theme="night"] .welcome-choices > button:hover { border-color: var(--green); }
+:root[data-theme="night"] :is(.welcome-description, .welcome-choices small) { color: var(--muted); }
 
 :root[data-theme="night"] :is(.editor-toolbar, .object-controls, .content-toolbar, .dialog-header, .dialog-footer, .wall-tools, .wall-context, .floor-plan-actions, .estate-actions, .estate-move-controls, .shape-rotation-controls, .draft-room-actions, .division-action-bar, .stacked-items) button,
 :root[data-theme="night"] :is(.plot-heading .plot-resize-button, .empty-room button, .show-object-wall, .inventory-edit, .section-edit, #undo-room-split, #account-toggle-password) {
@@ -106,16 +112,16 @@
 :root[data-theme="night"] :is(#workspace, dialog) button.primary-button:hover:not(:disabled) { background: #d6e5ff; border-color: #d6e5ff; color: #13243c; }
 :root[data-theme="night"] :is(button.danger-button, .dialog-footer button.danger-button) { background: #623b32; border-color: var(--night-danger); color: #ffe8de; }
 :root[data-theme="night"] .danger-link { color: var(--night-danger) !important; border-color: #865f53 !important; }
-:root[data-theme="night"] :is(button, input, select, textarea, a, #project-tools > summary):focus-visible { outline-color: var(--night-amber); }
+:root[data-theme="night"] :is(button, input, select, textarea, a, summary):focus-visible { outline-color: var(--night-amber); }
 
-:root[data-theme="night"] :is(#floor-navigation, #editor-form input, #editor-form select, #content-form input, #content-form select, #content-form textarea, #estate-dialog input, #estate-dialog select, #tree-form input, #tree-form select, #quick-add input, #quick-add select, .account-field input) {
+:root[data-theme="night"] :is(#floor-navigation, #editor-form input, #editor-form select, #content-form input, #content-form select, #content-form textarea, #estate-dialog input, #estate-dialog select, #tree-form input, #tree-form select, .account-field input) {
   background: var(--night-field);
   border-color: #5f7597;
   color: var(--ink);
 }
-:root[data-theme="night"] :is(#editor-form label, #content-form label, #estate-dialog label, #tree-form label, #room-cut-editor > label, #quick-add label, #floor-navigation-label) { color: var(--ink); }
+:root[data-theme="night"] :is(#editor-form label, #content-form label, #estate-dialog label, #tree-form label, #room-cut-editor > label, #floor-navigation-label) { color: var(--ink); }
 :root[data-theme="night"] :is(#dialog-description, #content-description, #estate-description, #tree-form > p, #start-project-description, #import-summary, #room-door-editor p, .account-hint, .shape-preview-heading, .shape-preview-heading small, .shape-rotation-controls > span, #shape-help, .room-cut-hint, #room-cut-hint, .cut-preview-size, .room-axis-legend, .room-division-hint, .division-action-bar span, .draft-room-card > p) { color: var(--muted); }
-:root[data-theme="night"] :is(.dialog-error, #tree-form .dialog-error, #quick-error, .shape-invalid, .cut-preview-error) { color: var(--night-danger); }
+:root[data-theme="night"] :is(.dialog-error, #tree-form .dialog-error, .shape-invalid, .cut-preview-error) { color: var(--night-danger); }
 :root[data-theme="night"] :is(.import-warning, .storage-status, .editor-status:not(:empty)) { background: var(--night-panel); border-color: #8c7654; color: var(--night-amber); }
 :root[data-theme="night"] :is(#estate-form > #shape-designer, #all-shape-dimensions, #room-cut-editor, #room-door-editor, .draft-room-card, .estate-empty) { background: var(--night-field); border-color: var(--line); }
 :root[data-theme="night"] :is(.draft-room-card.is-selected, .estate-building-card.is-moving) { border-color: var(--green); }

@@ -45,7 +45,11 @@ test('separate sessions share and restore one saved copy while another account s
   assert.match(register.cookie, /SameSite=Strict/);
 
   const firstLogin = register.auth;
-  const project = { version: 1, rooms: [{ id: 'room-1', name: 'Кладовая', width: 3, depth: 2, furniture: [] }] };
+  const customFurniture = {
+    id: 'custom-1', name: 'Ниша под лестницей', type: 'other',
+    x: 0, y: 0, width: .8, depth: .5, height: .75, rotation: 0, sections: [],
+  };
+  const project = { version: 1, rooms: [{ id: 'room-1', name: 'Кладовая', width: 3, depth: 2, furniture: [customFurniture] }] };
   const saved = await request(url, '/api/project', {
     method: 'PUT', auth: firstLogin, body: { username: 'тестовый', revision: 0, project },
   });
@@ -57,7 +61,10 @@ test('separate sessions share and restore one saved copy while another account s
   assert.notEqual(secondLogin.auth, firstLogin);
   assert.equal(secondLogin.data.revision, 1);
   const onSecondDevice = await request(url, '/api/project', { auth: secondLogin.auth });
-  assert.equal(onSecondDevice.data.project.rooms[0].name, 'Кладовая');
+  const [restoredRoom] = onSecondDevice.data.project.rooms;
+  assert.equal(restoredRoom.name, 'Кладовая');
+  assert.equal(restoredRoom.furniture[0].type, 'other');
+  assert.equal(restoredRoom.furniture[0].name, 'Ниша под лестницей');
 
   const other = await request(url, '/api/register', {
     method: 'POST', body: { ...credentials, username: 'other-owner' },

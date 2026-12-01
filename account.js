@@ -103,15 +103,20 @@
     }
   }
 
-  openButton.addEventListener('click', async () => {
+  async function openAccount() {
     if (busy) return;
+    if (isCozyDemo) {
+      location.assign('./?account=1');
+      return;
+    }
     account = null;
     replacement.hidden = true;
     setAuthMode('login');
     dialog.showModal();
     await run(async () => { account = await request('account'); });
     if (dialog.open && account && !account.username && matchMedia('(pointer: fine)').matches) name.focus();
-  });
+  }
+  openButton.addEventListener('click', openAccount);
   document.querySelector('#start-account').addEventListener('click', () => {
     startProjectDialog.close();
     openButton.click();
@@ -192,4 +197,12 @@
     });
     if (dialog.open && account && !account.username) name.focus();
   });
+
+  const entryUrl = new URL(location.href);
+  if (!isCozyDemo && entryUrl.searchParams.get('account') === '1') {
+    entryUrl.searchParams.delete('account');
+    history.replaceState(history.state, '', entryUrl);
+    openButton.focus({ preventScroll: true });
+    void openAccount();
+  }
 })();
