@@ -12,6 +12,7 @@ const RoomoryTheme = (() => {
 
   function renderIllustration(image) {
     const illustration = image.dataset.illustration;
+    if(illustration==='welcome'){const source=root.dataset.theme==='night'?'assets/roomory-welcome-matched-night.png':'assets/roomory-welcome-matched.png';if(image.getAttribute('src')!==source)image.src=source;return;}
     const dayExtension = illustration === 'gazebo' ? '.jpg' : '.png';
     const suffix = root.dataset.theme === 'night' ? '-night.jpg' : dayExtension;
     const source = `assets/hobbit-${illustration}${suffix}`;

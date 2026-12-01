@@ -20,6 +20,13 @@
 
   </aside>
   <main id="workspace">
+    <section id="welcome-screen" aria-labelledby="welcome-title" hidden>
+      <div id="welcome-intro">
+        <h1 id="welcome-title" tabindex="-1">Добро пожаловать!</h1><p class="welcome-tagline">Пусть дома будет уютно, а нужные вещи всегда находятся.</p>
+        <div class="welcome-picture"><img src="assets/roomory-welcome-matched.png" data-illustration="welcome" alt="Уютный домик в холме, яблоня и садовая дорожка к круглой двери"></div>
+      </div>
+      <div id="welcome-menu"><h2>Куда переместиться?</h2><div class="welcome-choices"><button id="welcome-home" type="button"><img src="assets/hobbit-home.png" data-illustration="home" alt=""><span><strong>Мой дом</strong><b aria-hidden="true">↗</b></span></button><button id="welcome-plot" type="button"><img src="assets/hobbit-garden.png" data-illustration="garden" alt=""><span><strong>Мой участок</strong><b aria-hidden="true">↗</b></span></button></div></div>
+    </section>
     <header class="topbar">
       <div class="breadcrumb"><span id="breadcrumb-building">Мой дом</span> <span aria-hidden="true">/</span> <strong id="breadcrumb-room">Спальня</strong></div>
       <div class="backup-actions">
@@ -27,13 +34,13 @@
           <summary>Проект</summary>
           <div class="project-menu">
             <button id="new-project" type="button">Новый проект</button>
-            <button id="export-project" type="button">Экспорт JSON</button>
-            <button id="import-project" type="button">Импорт JSON</button>
+            <button id="export-project" type="button" hidden>Экспорт JSON</button>
+            <button id="import-project" type="button" hidden>Импорт JSON</button>
           </div>
         </details>
-        <button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
         <div class="account-links">
           <button id="show-account" type="button">Аккаунт</button>
+<button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
           <a id="demo-link" href="?demo=cozy&amp;view=home" target="_blank" rel="noopener">Посмотреть пример</a>
         </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
@@ -42,10 +49,6 @@
     <figure id="plot-illustration" class="home-illustration home-hero plot-hero" hidden><img src="assets/hobbit-garden.png" data-illustration="garden" loading="lazy" decoding="async" alt="Сад с дорожками, яблоней и деревянными постройками" width="2192" height="736"><figcaption><h1 id="plot-title">Мой участок</h1></figcaption></figure>
     <section class="page-heading"><div><h1 id="page-title">Спальня</h1></div><div class="room-summary"><strong id="room-area">20<span> м²</span></strong><span>площадь комнаты</span></div></section>
     <section class="search-section" aria-label="Поиск вещей"><div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><label class="sr-only" for="search">Найти вещь везде</label><input id="search" type="search" placeholder="Найти вещь везде…" autocomplete="off"></div><div id="search-results" class="search-results" hidden aria-label="Результаты поиска"></div><p id="search-status" class="search-status" role="status"></p></section>
-    <div id="demo-shortcuts" class="demo-shortcuts" role="group" aria-label="Что попробовать в примере" hidden>
-      <button id="demo-search" type="button">Найти «плед»</button>
-      <a href="?demo=cozy&amp;room=cozy-room-45&amp;view=wall&amp;wall=north">Полки на стене</a>
-    </div>
 <section id="plot-workspace" hidden aria-labelledby="plot-title">
   <div class="plot-heading"><h2>План участка</h2><button id="edit-plot" class="plot-resize-button" type="button">↔ Изменить размеры участка</button></div>
   <div class="plot-layout"><section class="plot-card"><div class="plot-plan-header"><span id="plot-dimensions"></span><span>Сетка 1 м</span></div><div id="plot-plan" aria-label="План участка"></div></section><aside class="plot-panel"><h2>Постройки</h2><button id="new-building" class="primary-button add-button" type="button">＋ Добавить постройку</button><div id="plot-building-list"></div><h2 class="trees-heading">Сад и отдых</h2><button id="new-tree" class="primary-button add-button" type="button">＋ Добавить дерево</button><button id="new-bench" class="primary-button add-button" type="button">＋ Добавить лавочку</button><button id="new-outdoor-table" class="primary-button add-button" type="button">＋ Добавить уличный стол</button><div id="plot-tree-list"></div></aside></div>
