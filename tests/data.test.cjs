@@ -10,6 +10,22 @@ test('JSON round trip preserves records, notes, geometry and selection', () => {
   assert.deepEqual(data.summary(first), { rooms: 1, furniture: 1, items: 1 });
   assert.equal(first.rooms[0].furniture[0].sections[0].items[0].note, 'В чехле');
 });
+test('quick items and tags survive a backup without requiring rooms or furniture', () => {
+  const quickItem = { id: 'quick-1', name: 'Переходник', object: 'Коричневый шкаф', place: '3-я полка',
+    note: 'В синем чехле', tags: ['Участок', ' участок ', 'Работа'], quantity: 1 };
+  const value = data.validate({ version: 1, rooms: [], quickItems: [quickItem] });
+  assert.deepEqual(data.parse(JSON.stringify({ format: 'roomory-backup', ...value }), true), value);
+  assert.deepEqual(value.quickItems, [{ ...quickItem, tags: ['Участок', 'Работа'] }]);
+  assert.deepEqual(data.summary(value), { rooms: 0, furniture: 0, items: 1 });
+  const planned = fixture();
+  planned.rooms[0].furniture[0].sections[0].items[0].tags = ['Резерв'];
+  planned.quickItems = [{ ...quickItem, id: 'i' }];
+  assert.throws(() => data.validate(planned), /идентификатор/);
+  planned.quickItems[0].id = 'quick-1';
+  const withPlan = data.validate(planned);
+  assert.deepEqual(withPlan.rooms[0].furniture[0].sections[0].items[0].tags, ['Резерв']);
+  assert.equal(data.summary(withPlan).items, 2);
+});
 test('validation copies input and migrates older sections without mutating originals', () => {
   const input = fixture(); delete input.rooms[0].furniture[0].sections[0].id;
   const result = data.validate(input);

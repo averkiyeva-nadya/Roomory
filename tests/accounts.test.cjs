@@ -49,7 +49,8 @@ test('separate sessions share and restore one saved copy while another account s
     id: 'custom-1', name: 'Ниша под лестницей', type: 'other',
     x: 0, y: 0, width: .8, depth: .5, height: .75, rotation: 0, sections: [],
   };
-  const project = { version: 1, rooms: [{ id: 'room-1', name: 'Кладовая', width: 3, depth: 2, furniture: [customFurniture] }] };
+  const quickItems = [{ id: 'quick-1', name: 'Переходник', object: 'Шкаф в гараже', place: '3-я полка', note: '', tags: ['Участок'], quantity: 1 }];
+  const project = { version: 1, rooms: [{ id: 'room-1', name: 'Кладовая', width: 3, depth: 2, furniture: [customFurniture] }], quickItems };
   const saved = await request(url, '/api/project', {
     method: 'PUT', auth: firstLogin, body: { username: 'тестовый', revision: 0, project },
   });
@@ -65,6 +66,7 @@ test('separate sessions share and restore one saved copy while another account s
   assert.equal(restoredRoom.name, 'Кладовая');
   assert.equal(restoredRoom.furniture[0].type, 'other');
   assert.equal(restoredRoom.furniture[0].name, 'Ниша под лестницей');
+  assert.deepEqual(onSecondDevice.data.project.quickItems, quickItems);
 
   const other = await request(url, '/api/register', {
     method: 'POST', body: { ...credentials, username: 'other-owner' },

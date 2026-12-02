@@ -192,7 +192,6 @@
 #building-floor-overview{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:20px!important}#building-floor-overview .floor-plan-heading{margin:0;justify-content:flex-end}
 
 #welcome-screen[hidden],
-#workspace.welcome-state > :not(.topbar):not(#welcome-screen),
 body:has(#workspace.welcome-state) .sidebar { display: none !important; }
 #workspace.welcome-state {
   display: flex;

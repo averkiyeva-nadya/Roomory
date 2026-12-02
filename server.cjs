@@ -17,7 +17,7 @@ const dummySalt = randomBytes(16);
 const dummyHash = randomBytes(64);
 
 const appFiles = new Set([
-  'index.html', 'styles.css', 'woodland.css', 'estate.css', 'furniture.js',
+  'index.html', 'styles.css', 'woodland.css', 'estate.css', 'inventory.css', 'furniture.js',
   'room-geometry.js', 'wall-geometry.js', 'estate.js', 'data.js', 'demo.js',
   'app.js', 'account.js', 'tests/mobile.html',
 ]);

@@ -15,6 +15,31 @@ const RoomoryData = (() => {
     itemsPerSection: 10000,
     itemsPerProject: 20000,
   });
+  const quickLimits = Object.freeze({ name: 80, object: 120, place: 120, note: 1000, tags: 12, tag: 40 });
+  const searchKey = value => value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
+  function quickFields(input) {
+    const fields = {};
+    for (const [field, label] of [['name', 'Название вещи'], ['object', 'Объект хранения'], ['place', 'Место хранения'], ['note', 'Описание']]) {
+      const raw = input[field] ?? '';
+      if (typeof raw !== 'string' || raw.length > quickLimits[field] || field === 'name' && !raw.trim()) {
+        throw new Error(field === 'name' ? `Введите название от 1 до ${quickLimits.name} символов.` : `${label}: не более ${quickLimits[field]} символов.`);
+      }
+      fields[field] = raw.trim();
+    }
+    return { ...fields, tags: normalizeTags(input.tags) };
+  }
+  function normalizeTags(input) {
+    if (!Array.isArray(input)) throw new Error('Теги должны быть списком.');
+    const tags = new Map();
+    for (const tag of input) {
+      if (typeof tag !== 'string' || tag.trim().length > quickLimits.tag) throw new Error(`Тег: не более ${quickLimits.tag} символов.`);
+      if (tag.includes(',')) throw new Error('Внутри одного тега не должно быть запятых.');
+      const key = searchKey(tag);
+      if (key && !tags.has(key)) tags.set(key, tag.trim());
+    }
+    if (tags.size > quickLimits.tags) throw new Error(`Можно добавить не более ${quickLimits.tags} тегов.`);
+    return [...tags.values()];
+  }
   const furnitureCatalog=typeof module!=='undefined'?require('./furniture.js'):RoomoryFurniture;
   const types = new Set(furnitureCatalog.types);
   const retiredFurniture = new Map([
@@ -110,6 +135,8 @@ const RoomoryData = (() => {
             if (!object(i)) fail(`${shelf}: неверная запись вещи.`);
             const value = { id: id(i.id, shelf), name: text(i.name, 80, shelf), quantity: i.quantity, note: text(i.note ?? '', 1000, shelf, true), icon: text(i.icon ?? '▣', 8, shelf, true) || '▣' };
             if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 999999) fail(`${shelf}: количество должно быть целым от 1 до 999999.`);
+            const tags = normalizeTags(i.tags === undefined ? [] : i.tags);
+            if (tags.length) value.tags = tags;
             return value;
           });
           return section;
@@ -130,6 +157,12 @@ const RoomoryData = (() => {
         return item;
       });
       return result;
+    });
+    const quickItems = list(input.quickItems === undefined ? [] : input.quickItems, limits.itemsPerProject - itemCount, 'Быстрые записи').map((item, index) => {
+      const where = `Быстрая запись ${index + 1}`;
+      if (!object(item)) fail(`${where}: неверная запись вещи.`);
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 999999) fail(`${where}: количество должно быть целым от 1 до 999999.`);
+      return { id: id(item.id, where), ...quickFields(item), quantity: item.quantity };
     });
     const layouts = new Map();
     function layoutOf(room) {
@@ -160,7 +193,7 @@ const RoomoryData = (() => {
     const activeFloor = activeBuilding.floors.includes(input.activeFloor) ? input.activeFloor : selectedRoom?.floor ?? 1;
     const room = input.roomId === null && input.activeFloor !== undefined ? null :
       (selectedRoom?.floor === activeFloor ? selectedRoom : rooms.find(r => r.buildingId === activeId && r.floor === activeFloor));
-    return { version: 1, plot: { width: plot.width, depth: plot.depth }, trees, buildings, activeBuildingId: activeId, activeFloor, rooms, roomId: room?.id || null, selectedId: room?.furniture.find(f => f.id === input.selectedId)?.id || room?.furniture[0]?.id || null };
+    return { version: 1, plot: { width: plot.width, depth: plot.depth }, trees, buildings, activeBuildingId: activeId, activeFloor, rooms, ...(quickItems.length ? { quickItems } : {}), roomId: room?.id || null, selectedId: room?.furniture.find(f => f.id === input.selectedId)?.id || room?.furniture[0]?.id || null };
   }
   function parse(text, backup = false) {
     let input;
@@ -169,8 +202,8 @@ const RoomoryData = (() => {
   }
   function summary(project) {
     const furniture = project.rooms.flatMap(r => r.furniture);
-    return { rooms: project.rooms.length, furniture: furniture.length, items: furniture.flatMap(f => f.sections.flatMap(s => s.items)).length };
+    return { rooms: project.rooms.length, furniture: furniture.length, items: (project.quickItems?.length ?? 0) + furniture.reduce((total, f) => total + f.sections.reduce((count, s) => count + s.items.length, 0), 0) };
   }
-  return { MAX_BYTES, limits, validate, parse, summary };
+  return { MAX_BYTES, limits, normalizeTags, quickFields, searchKey, validate, parse, summary };
 })();
 if (typeof module !== 'undefined') module.exports = RoomoryData;

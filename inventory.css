@@ -1,0 +1,135 @@
+/* The inventory is available from the home screen and from every plan. */
+#workspace.welcome-state > :not(.topbar):not(#welcome-screen):not(.inventory-search):not(#welcome-plans),
+#welcome-plans[hidden] { display: none !important; }
+.welcome-description { margin-bottom: 20px; }
+#welcome-plans { margin-top: 20px; border-top: 1px solid var(--line); padding-block: 16px; }
+#welcome-plans > summary, #room-inventory > summary, #quick-item-more > summary {
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 8px 0;
+}
+#welcome-plans[open] > summary { margin-bottom: 14px; }
+
+#workspace > .inventory-search { display: grid; gap: 8px; width: min(100%, 980px); }
+.inventory-search-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.inventory-search-bar .search-wrap { max-width: none; min-width: 0; height: auto; min-height: 49px; }
+.inventory-search-bar #search { flex: 1 1 0; min-width: 0; padding-right: 6px; }
+#inventory-toggle {
+  flex: none;
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--button-radius) var(--button-radius) 0;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+#inventory-toggle:hover, #inventory-toggle[aria-expanded="true"] { background: var(--inventory-hover, #ebe7d6); }
+#inventory-toggle span { display: inline-block; margin-left: 3px; }
+#inventory-toggle[aria-expanded="true"] span { transform: rotate(180deg); }
+#quick-add { min-height: 49px; }
+.inventory-search .search-results {
+  position: static;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.inventory-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.inventory-filters label, #quick-item-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.inventory-filters select, #quick-item-form :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--inventory-field, #fffdf6);
+  color: var(--ink);
+  padding: 8px 10px;
+  min-height: 40px;
+  font: inherit;
+}
+#inventory-matches { max-height: min(58vh, 500px); overflow-y: auto; overscroll-behavior: contain; }
+.inventory-search .search-result {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 11px 9px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.inventory-search .search-result:last-child { border-bottom-color: transparent; }
+.inventory-search .search-result strong { font-size: 15px; }
+.inventory-search .search-result small { font-size: 13px; }
+.inventory-description { white-space: pre-wrap; }
+.inventory-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.inventory-tags span {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--ink);
+}
+#inventory-more { margin-top: 8px; padding: 7px 12px; }
+.inventory-search #search-status { margin: 0; min-height: 0; color: var(--ink); }
+.inventory-search #search-status:empty { display: none; }
+#quick-item-form > label, #quick-item-more > label { margin-top: 12px; }
+#quick-item-more { margin-top: 12px; border-top: 1px solid var(--line); }
+#quick-item-form textarea { resize: vertical; }
+#quick-item-form .dialog-footer { flex-wrap: wrap; }
+#quick-item-form .dialog-footer button { min-height: 42px; }
+#room-inventory[open] #inventory-count { color: var(--ink); font-size: 13px; }
+.room-has-no-furniture .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+.room-has-no-furniture .details-card { display: none; }
+#content-move-other { margin: 0 0 10px; }
+#building-geometry-toggle { margin: 3px 0 10px; }
+#estate-description:empty { display: none; }
+.draft-room-card { position: relative; }
+.draft-room-card:has(.draft-room-remove) .draft-room-caption { padding-right: 36px; }
+#estate-form .draft-room-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+:root[data-theme="night"] { --inventory-field: var(--night-field); --inventory-hover: var(--night-raised); }
+:root[data-theme="night"] .inventory-search .search-results { box-shadow: none; }
+
+@media (max-width: 600px) {
+  .inventory-search-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #quick-add { width: 100%; }
+  .inventory-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inventory-filters label:last-child { grid-column: 1 / -1; }
+}
