@@ -1640,8 +1640,10 @@ document.querySelector('#estate-form').addEventListener('submit',event=>{
       }
       let layouts = [];
       if (buildingRoomMode.value === 'single') {
-        const [largest] = RoomoryEstate.initialRooms(candidate).sort((a, b) => b.width * b.depth - a.width * a.depth);
-        layouts = [{ id: `room-${crypto.randomUUID()}`, name: 'Основное помещение', buildingRect: largest }];
+        const rect = candidate.shape === 'rectangle'
+          ? { x: 0, y: 0, width: 1, depth: 1 }
+          : RoomoryEstate.initialRooms(candidate).sort((a, b) => b.width * b.depth - a.width * a.depth)[0];
+        layouts = [{ id: `room-${crypto.randomUUID()}`, name: 'Основное помещение', buildingRect: rect }];
       }
       finishNewBuilding(candidate, error, layouts);
       return;
