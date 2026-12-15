@@ -1,0 +1,221 @@
+/* Shared finishes for the floor plan, grounds, furniture and the editors. */
+:root, :root[data-theme=night] {
+  --ink: var(--list-ink);
+  --paper: var(--list-page);
+  --line: var(--list-line);
+  --muted: var(--list-muted);
+  --green: var(--list-accent);
+  --night-panel: var(--list-panel);
+  --night-raised: var(--list-hover);
+  --night-selected: #3a3836;
+  --night-field: #141d25;
+}
+:root body, :root[data-theme=night] body { color: var(--ink); background: var(--paper); }
+:root :is(button, summary, a):focus-visible { outline: 2px solid #b88e56; outline-offset: 3px; }
+:root body .sidebar {
+  color: var(--ink);
+  background: var(--list-panel);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.sidebar .brand { color: var(--ink); font: 400 32px/1 var(--display-font); letter-spacing: -.05em; }
+body .sidebar :is(.rooms-heading, .room-count, .room-symbol, .building-nav, .home-name span, #floor-navigation-label) { color: var(--muted); }
+body .sidebar :is(.home-name, .room-tab, .building-nav) {
+  color: var(--ink);
+  background: transparent;
+  border-color: transparent;
+  font-size: 14px;
+}
+body .sidebar :is(.home-name, .room-tab, .building-nav):hover { background: var(--list-hover); }
+body .sidebar :is(.home-name[aria-pressed=true], .room-tab[aria-current], .building-nav[aria-pressed=true]) {
+  color: var(--green);
+  background: var(--list-soft);
+  border-color: transparent;
+}
+.sidebar #new-room, .sidebar #floor-navigation {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+#workspace .topbar { border-color: var(--line); }
+#workspace .breadcrumb :is(span, strong, #breadcrumb-building) { color: var(--muted); }
+#workspace .project-menu { background: var(--list-panel); border-color: var(--line); }
+#workspace .project-menu button { color: var(--ink); }
+#workspace .project-menu button:hover { background: var(--list-soft); }
+#workspace .home-hero {
+  height: clamp(174px, 22vw, 310px);
+  border-radius: 16px;
+  margin: 20px 0 26px;
+  background: #291f16;
+  overflow: hidden;
+  box-shadow: none;
+}
+.residence-view {
+  position: absolute;
+  inset: 0;
+  background: url(residence.jpg) center top / max(100%, 66vw) auto no-repeat;
+}
+#workspace .home-hero { container-type: size; }
+#workspace .residence-view { background-size: max(100%, 305cqh) auto; }
+#workspace :is(.plot-hero, .outbuilding-hero) .residence-view { background-position: center bottom; }
+:root[data-theme=night] .residence-view { filter: brightness(.67) saturate(.8); }
+#workspace .home-hero::after { background: linear-gradient(90deg, #120e0b99, transparent 80%), linear-gradient(to top,#1a0d0766,transparent); }
+#workspace .home-hero h1 {
+  margin: 0;
+  color: #fffaf0;
+  font: 400 clamp(29px, 5cqi, 54px)/1.1 var(--display-font);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+#workspace .home-hero figcaption { bottom: 14%; left: 5%; right: 5%; max-height: 78%; overflow-y: auto; }
+#workspace :is(.plan-card, .plot-card, .home-room-card, .estate-building-card, .room-inventory, .details-card) {
+  border-radius: 15px;
+  background: var(--list-panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 22px #291b0f04;
+  color: var(--ink);
+}
+#workspace .home-room-card::after, .sidebar::after { content: none; }
+#workspace :is(.page-heading h1, .details-title h2, .home-room-card h2, .plot-panel h2, .empty-details h2), dialog .dialog-header h2 {
+  font: 400 26px/1.16 var(--display-font);
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+#workspace .page-heading h1 { font-size: clamp(34px, 4vw, 54px); }
+#workspace :is(.card-header p, .home-room-card p, .furniture-meta, .item-note, .scale-label, .object-controls p, .room-summary, .plot-plan-header, .section-empty, .home-open) { color: var(--muted); }
+#workspace :is(.object-controls, .item, .garden-tools, .view-switch, .wall-context) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+#workspace :is(.object-controls h3, .storage-group h3, .item strong, .room-summary strong, .item-name) { color: var(--ink); }
+#workspace :is(.editor-toolbar, .floor-plan-actions, .object-controls, .estate-actions, .wall-tools, .wall-context, .estate-move-controls) button:not(.danger-link),
+#workspace :is(.section-edit, .inventory-edit, .view-switch button, .wall-tab) {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--list-panel);
+}
+#workspace :is(.editor-toolbar, .floor-plan-actions, .object-controls, .estate-actions, .wall-tools, .wall-context) button:not(.danger-link):hover,
+#workspace .item:is(:hover, .is-found) { background: var(--list-soft); border-color: var(--green); }
+#workspace .item.is-found { box-shadow: 0 0 0 3px #be8d504a; }
+#workspace :is(.view-switch button, .wall-tab, .toggle-move)[aria-pressed=true],
+#workspace :is(.editor-toolbar, .floor-plan-actions, .content-toolbar, .plot-panel) button.primary-button,
+body dialog button.primary-button {
+  color: var(--list-on-accent);
+  background: var(--list-accent);
+  border-color: var(--list-accent);
+  box-shadow: none;
+}
+#workspace :is(.editor-toolbar, .floor-plan-actions, .content-toolbar, .plot-panel) button.primary-button:hover,
+body dialog button.primary-button:hover { background: var(--list-accent); color: var(--list-on-accent); filter: brightness(1.13); }
+:root[data-theme=day] #workspace :is(.floor-plan, .building-room-plan, .home-mini-plan, .plan-stage, .wall-elevation, #plot-plan) {
+  background-color: #f3efe7;
+  border-color: #cbb99f;
+  color: var(--ink);
+}
+:root[data-theme=day] #workspace .building-room-tile {
+  background: #e9dcc7;
+  color: #57412f;
+  border-color: #fffcf6;
+  box-shadow: inset 0 0 0 1px #b4a287;
+}
+:root[data-theme=day] #workspace .building-room-tile:nth-child(3n+2) { background: #e1e2d6; }
+:root[data-theme=day] #workspace .building-room-tile:nth-child(3n) { background: #e8d2c4; }
+#workspace .building-room-tile strong { font-size: 14px; }
+#workspace .building-room-tile small { font-size: 12px; }
+body dialog, body #account-dialog {
+  color: var(--ink);
+  background: var(--list-panel);
+  border-radius: 17px;
+  border-color: var(--line);
+  box-shadow: 0 30px 110px #100a0640;
+}
+body dialog::backdrop { background: #16100b70; backdrop-filter: blur(6px); }
+body dialog :is(h2, h3, label, .dialog-header button) { color: var(--ink); }
+body dialog :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+  border-color: var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 9px;
+}
+body dialog .dialog-footer button:not(.primary-button, .danger-link), body dialog .dialog-header button {
+  background: var(--list-hover);
+  color: var(--ink);
+  border-color: var(--line);
+}
+@media (max-width: 800px) {
+  .sidebar .brand { font-size: 26px; }
+  .sidebar .brand .brand-house { height: 36px; width: 30px; }
+  #workspace .topbar .backup-actions { margin-inline: auto 0; }
+}
+
+#workspace #building-floor-overview .floor-plan-heading {
+  justify-content: space-between;
+  align-items: center;
+}
+#workspace :is(.floor-plan-heading, .plot-heading) h2 {
+  font: 400 28px/1.15 var(--display-font);
+  color: var(--ink);
+  letter-spacing: -.025em;
+  margin: 0;
+}
+#workspace .floor-plan-actions button { min-height: 42px; font-size: 14px; padding: 8px 14px; }
+#workspace .floor-plan-actions button[aria-expanded=true] { background: var(--list-soft); color: var(--green); }
+#workspace .floor-preview {
+  background: var(--list-panel);
+  border: 1px solid var(--line);
+  padding: clamp(12px, 2vw, 22px);
+  margin-top: 20px;
+  border-radius: 16px;
+}
+#workspace .floor-hint { color: var(--muted); font: 400 15px/1.5 var(--font); margin: 18px 0 0; }
+#workspace .building-room-tile { min-width: 0; overflow: hidden; container-type: size; }
+#workspace .building-room-tile small { max-width: 100%; }
+@container (height < 58px) or (width < 95px) {
+  #workspace .building-room-tile small { display: none; }
+}
+#workspace #home-overview { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+#workspace .home-room-card { padding: clamp(12px,1.35vw,22px); }
+#workspace .home-room-card h2 { font-size: clamp(21px, 2vw, 27px); }
+#workspace .home-room-card .home-open { position: absolute; right: 15px; bottom: 17px; }
+#workspace .home-room-card p { margin: 0; padding-right: 22px; font-size: 14px; }
+#workspace .plot-building { container-type: size; }
+#workspace .plot-building .building-label {
+  display: block;
+  min-width: 0;
+  max-width: calc(100% - 6px);
+  padding: 4px 6px;
+  opacity: 1;
+  background: var(--list-panel);
+  color: var(--ink);
+  transform: none;
+  border-radius: 5px;
+  box-shadow: none;
+}
+#workspace .building-label strong { font: 550 13px/1.35 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#workspace .building-label small { color: var(--muted); font-size: 12px; }
+#workspace .estate-building-title { color: var(--ink); font-size: 16px; }
+#workspace .building-storage-count { color: var(--muted); font-size: 14px; }
+#workspace #edit-plot { background: var(--list-panel); border-color: var(--line); color: var(--ink); font-size: 14px; }
+@container (width < 124px) or (height < 65px) {
+  #workspace .building-label small { display: none; }
+  #workspace .plot-building .building-label { padding: 2px 3px; }
+  #workspace .building-label strong { font-size: 12px; }
+}
+#workspace .plot-building:is(:hover, :focus-visible) .building-label {
+  position: absolute;
+  width: max-content;
+  max-width: min(185px, 55vw);
+  box-shadow: 0 2px 8px #2c201525;
+}
+#workspace .plot-building:is(:hover, :focus-visible) .building-label strong { white-space: normal; }
+@container (width < 50px) or (height < 24px) {
+  #workspace .plot-building:not(:focus-visible, :hover) .building-label { display: none; }
+}
+@media (max-width: 600px) {
+  #workspace #home-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #workspace .home-room-card .home-open { display: none; }
+  #workspace .home-room-card p { padding-right: 0; font-size: 13px; }
+  #workspace .floor-plan-actions button { font-size: 13px; padding: 7px 10px; flex-grow: 1; }
+  #workspace .floor-plan-actions { width: 100%; }
+}

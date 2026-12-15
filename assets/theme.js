@@ -1,21 +1,13 @@
 'use strict';
 
-const RoomoryTheme = (() => {
+(() => {
   const key = 'roomory.theme';
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
 
   function applyTheme(night) {
     root.dataset.theme = night ? 'night' : 'day';
-    themeColor.content = night ? '#0e182b' : '#526339';
-  }
-
-  function renderIllustration(image) {
-    const illustration = image.dataset.illustration;
-    const dayExtension = illustration === 'gazebo' ? '.jpg' : '.png';
-    const suffix = root.dataset.theme === 'night' ? '-night.jpg' : dayExtension;
-    const source = `assets/hobbit-${illustration}${suffix}`;
-    if (image.getAttribute('src') !== source) image.src = source;
+    themeColor.content = night ? '#111820' : '#faf8f4';
   }
 
   let savedTheme;
@@ -29,7 +21,6 @@ const RoomoryTheme = (() => {
       const night = root.dataset.theme === 'night';
       toggle.setAttribute('aria-pressed', String(night));
       toggle.title = night ? 'Включить дневную тему' : 'Включить ночную тему';
-      document.querySelectorAll('img[data-illustration]').forEach(renderIllustration);
     }
 
     toggle.addEventListener('click', () => {
@@ -44,6 +35,4 @@ const RoomoryTheme = (() => {
     });
     render();
   });
-
-  return { renderIllustration };
 })();

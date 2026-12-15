@@ -189,4 +189,11 @@ SOFTWARE.
     <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
     <path d="M10 12h4"/>
   </symbol>
+  <symbol id="Grid" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+    <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+  </symbol>
+  <symbol id="List" viewBox="0 0 24 24">
+    <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>
+  </symbol>
 </svg>

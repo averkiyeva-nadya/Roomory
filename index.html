@@ -2,18 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#526339">
+  <meta name="theme-color" content="#faf8f4">
   <meta name="description" content="Roomory — список вещей и мест хранения. Запишите, куда убрали вещь, и найдите её по названию или тегу.">
   <title>Roomory — мои вещи</title>
-  <link rel="icon" type="image/svg+xml" href="assets/hobbit-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="assets/roomory-mark.svg">
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="woodland.css"><link rel="stylesheet" href="estate.css"><script src="furniture.js" defer></script><script src="room-geometry.js" defer></script><script src="wall-geometry.js" defer></script><script src="estate.js" defer></script><script src="data.js" defer></script><script src="demo.js" defer></script><script src="app.js" defer></script><script src="account.js" defer></script>
   <link rel="stylesheet" href="assets/night-theme.css">
   <link rel="stylesheet" href="inventory.css">
+  <link rel="stylesheet" href="assets/interiors.css">
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="./" aria-label="Roomory, главная"><img class="brand-house" src="assets/hobbit-mark.svg" alt="">Roomory<span class="brand-dot">.</span></a>
+    <a class="brand" href="./" aria-label="Roomory, главная"><img class="brand-house" src="assets/roomory-mark.svg" alt="">Roomory</a>
     <button id="back-to-items" class="home-name" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Package"/></svg> Мои вещи</button>
     <button id="home-button" class="home-name" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#House"/></svg> Мой дом <span>↗</span></button>
     <button id="plot-button" class="home-name" type="button" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Trees"/></svg> Мой участок <span>↗</span></button><div id="building-navigation" aria-label="Постройки"></div>
@@ -46,13 +47,14 @@
         <input id="import-file" type="file" accept=".json,application/json" hidden>
       </div>
     </header>
-    <figure id="plot-illustration" class="home-illustration home-hero plot-hero" hidden><img src="assets/hobbit-garden.png" data-illustration="garden" loading="lazy" decoding="async" alt="Сад с дорожками, яблоней и деревянными постройками" width="2192" height="736"><figcaption><h1 id="plot-title">Мой участок</h1></figcaption></figure>
+    <figure id="home-illustration" class="home-illustration home-hero" hidden><span class="residence-view" aria-hidden="true"></span><figcaption><h1>Мой дом</h1></figcaption></figure>
+    <figure id="plot-illustration" class="home-illustration home-hero plot-hero" hidden><span class="residence-view" aria-hidden="true"></span><figcaption><h1 id="plot-title">Мой участок</h1></figcaption></figure>
     <section class="page-heading"><div><h1 id="page-title">Спальня</h1></div><div class="room-summary"><strong id="room-area">20<span> м²</span></strong><span>площадь комнаты</span></div></section>
     <section class="search-section inventory-search" aria-label="Поиск вещей">
       <div class="inventory-hero">
         <section id="welcome-screen" aria-labelledby="welcome-title" hidden>
+          <p class="welcome-description">Карта хранения</p>
           <h1 id="welcome-title" tabindex="-1">Мои вещи</h1>
-          <p class="welcome-description"></p>
         </section>
         <div class="inventory-search-bar">
           <div class="search-wrap">
@@ -62,7 +64,7 @@
             <kbd aria-hidden="true">/</kbd>
             <button id="inventory-toggle" type="button" aria-expanded="false" aria-controls="search-results">Все вещи <span aria-hidden="true">⌄</span></button>
           </div>
-          <button id="quick-add" class="primary-button add-button" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Plus"/></svg> Добавить вещь</button>
+          <button id="quick-add" aria-label="Добавить вещь" class="primary-button add-button" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Plus"/></svg><span>Добавить вещь</span></button>
         </div>
       </div>
       <div id="search-results" class="search-results" hidden>
@@ -80,6 +82,10 @@
                 <option value="place">По месту хранения</option>
               </select>
             </label>
+            <div class="catalog-layout" role="group" aria-label="Вид каталога">
+              <button type="button" aria-label="Галерея" title="Галерея" aria-pressed="true" id="gallery-view"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Grid"/></svg></button>
+              <button type="button" aria-label="Список" title="Список" aria-pressed="false" id="list-view"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#List"/></svg></button>
+            </div>
           </div>
         </div>
         <div id="inventory-filters" class="inventory-filters" hidden>
@@ -114,7 +120,6 @@
   </div>
 </section>
     <div class="editor-toolbar"><button id="edit-room" type="button">Параметры комнаты</button><button id="new-furniture" type="button" class="primary-button add-button">＋ Добавить мебель</button></div><p id="editor-status" class="editor-status" role="status"></p>
-    <figure id="home-illustration" class="home-illustration home-hero" hidden><img src="assets/hobbit-home.png" data-illustration="home" loading="lazy" decoding="async" alt="Дом в холме с круглой дверью и большим деревом" width="1536" height="512"><figcaption><h1>Мой дом</h1></figcaption></figure>
     <section id="building-floor-overview" hidden aria-label="Комнаты постройки на плане"></section>
     <section id="home-overview" hidden aria-label="Обзор дома"></section><div class="room-toolbar"><div class="view-switch" role="group" aria-label="Ракурс"><button id="view-top" type="button" aria-pressed="true">▦ Сверху</button><button id="view-wall" type="button" aria-pressed="false">▥ Стены</button></div></div><div class="workspace-grid"><section class="plan-card" aria-labelledby="room-title"><div class="card-header"><div><h2 id="room-title" class="sr-only">Спальня</h2><p>Вид сверху · 5 × 4 м</p></div><span class="scale-label">Сетка 0,5 м</span></div>
       <div id="wall-tools" class="wall-tools" hidden><div id="wall-tabs" role="group" aria-label="Выбор стены"></div><button id="add-wall-shelf" class="add-button" type="button">＋ Настенная полка</button></div><section id="wall-workspace" hidden><div class="wall-layout"><div class="wall-elevation-wrap"><div class="wall-scale"><span id="wall-dimensions"></span><span>Высота от пола ↑</span></div><div id="wall-elevation" aria-label="Развёртка стены"></div><div class="wall-floor-label">Пол · 0 м</div><p id="wall-empty" class="wall-empty" hidden>На этой стене пока нет мебели. Добавьте полку или привяжите выбранный предмет.</p></div><div class="wall-context"><span class="mini-caption">СВЯЗЬ С ПЛАНОМ</span><div id="wall-minimap"></div><p id="wall-direction"></p><button id="attach-selected" type="button">Привязать выбранную мебель</button></div></div></section><div class="plan-stage"><div id="floor-plan" class="floor-plan" aria-label="План спальни. Выберите мебель"><div class="door" aria-hidden="true"></div><div class="rug" aria-hidden="true"></div></div><div id="empty-room" class="empty-room" hidden><span>⌂</span><h3>Комната пока пустая</h3><p>Мебель можно добавить позже.</p><button id="back-to-bedroom" class="add-button" type="button">Добавить мебель ＋</button></div></div>

@@ -329,15 +329,61 @@ const itemSymbols = [
   [/чемодан|сумк|сапог|кроссов/, 'ShoppingBag', 'rose'],
 ];
 
+// Tiles run left-to-right in each 4×4 contact sheet. No photos are saved in projects.
+const catalogPictures = [
+  ['objects', ['альбом путешествий', 'аптечка', 'атлас', 'ваза', 'гирлянда', 'документы', 'елочные игрушки', 'зарядка',
+    'плед', 'ключи', 'фотоаппарат', 'книга', 'совок', 'спортивная сумка', 'инструменты', 'чашка']],
+  ['objects-two', ['зимние вещи', 'зимний шарф', 'кабель', 'карандаш', 'конструктор', 'крепеж', 'кроссовки', 'куртка',
+    'маска для сна', 'мяч', 'насос', 'настольные игры', 'объектив', 'пальто', 'перчатки', 'подушка']],
+  ['objects-three', ['постельное белье', 'рубашка', 'салфетка', 'сапоги', 'свечи', 'секатор', 'семена лаванды',
+    'семена ромашки', 'спички', 'тетрадь', 'удлинитель', 'флешка', 'фломастеры', 'фонарик', 'чай с жасмином', 'чемодан']],
+];
+function itemThumbnail(name) {
+  const image = element('span', 'item-symbol');
+  image.setAttribute('aria-hidden', 'true');
+  for (const [sheet, names] of catalogPictures) {
+    const index = names.indexOf(name);
+    if (index < 0) continue;
+    image.classList.add('pictured');
+    image.style.backgroundImage = 'url(assets/' + sheet + '.jpg)';
+    // A small inset prevents a hairline from the neighbouring tile at fractional pixels.
+    const at = n => ((n * 1.02 + .01) / 3.08 * 100) + '%';
+    image.style.backgroundPosition = at(index % 4) + ' ' + at(Math.floor(index / 4));
+    return image;
+  }
+  const [, symbol, tone] = itemSymbols.find(([pattern]) => pattern.test(name)) ?? [null, 'Package', 'sage'];
+  image.classList.add(tone);
+  image.append(icon(symbol));
+  return image;
+}
+
+const galleryButton = document.querySelector('#gallery-view');
+const listButton = document.querySelector('#list-view');
+function setCatalogLayout(gallery) {
+  results.classList.toggle('gallery', gallery);
+  galleryButton.setAttribute('aria-pressed', String(gallery));
+  listButton.setAttribute('aria-pressed', String(!gallery));
+}
+let preferGallery = isCozyDemo;
+try {
+  const layout = localStorage.getItem('roomory.layout');
+  if (layout) preferGallery = layout === 'gallery';
+} catch { /* The view can still be changed for this session. */ }
+for (const button of [galleryButton, listButton]) {
+  button.addEventListener('click', () => {
+    preferGallery = button === galleryButton;
+    setCatalogLayout(preferGallery);
+    try { localStorage.setItem('roomory.layout', preferGallery ? 'gallery' : 'list'); } catch { /* Session only. */ }
+  });
+}
+
 function inventoryRow(row) {
   const { item, place, furniture, matchRoom } = row;
   const wrapper = element('div', 'inventory-row');
   const button = element('button', 'search-result');
   button.type = 'button';
   const name = RoomoryData.searchKey(item.name);
-  const [, symbol, tone] = itemSymbols.find(([pattern]) => pattern.test(name)) ?? [null, 'Package', 'sage'];
-  const image = element('span', 'item-symbol ' + tone);
-  image.append(icon(symbol));
+  const image = itemThumbnail(name);
   const info = element('span', 'inventory-info');
   info.append(element('strong', '', item.name));
   if (item.note) info.append(element('small', 'inventory-description', item.note));
@@ -399,11 +445,8 @@ for (const tab of [allItemsButton, favoriteItemsButton]) {
 function renderInventoryEmpty(empty, favorites) {
   const panel = element('div', 'inventory-empty-state');
   if (empty) {
-    const art = element('img');
-    art.src = 'assets/hobbit-treasure-cutout.png';
-    art.alt = '';
-    panel.append(art, element('h2', '', 'Что вы убрали на хранение?'),
-      element('p', '', 'Начните с одной вещи. Например, запишите, что зимние шины лежат в гараже у дальней стены.'));
+    panel.append(icon('Archive'), element('h2', '', 'С чего начнём?'),
+      element('p', '', 'Запишите, куда убрали зимние шины или запасные ключи. Позже вы найдёте их по названию или месту.'));
     const start = element('button', '', 'Добавить первую вещь');
     start.type = 'button';
     start.prepend(icon('Plus'));
@@ -467,6 +510,7 @@ function openPlannedItem({ matchRoom, furniture, item, place }) {
 function renderSearch() {
   const query = RoomoryData.searchKey(search.value);
   const words = query.split(/\s+/).filter(Boolean);
+  results.classList.toggle('has-query', Boolean(query));
   if (!cachedInventoryRows) {
     cachedInventoryRows = allInventoryRows();
     fillInventoryFilter(inventoryObjectFilter, 'Все места', cachedInventoryRows.map(row => row.object));
@@ -496,9 +540,6 @@ function renderSearch() {
   badge.textContent = String(filters);
   document.querySelector('#sort-title').textContent = inventorySort.selectedOptions[0].textContent;
   document.querySelector('#all-count').textContent = rows.length;
-  document.querySelector('.welcome-description').textContent = rows.length
-    ? 'Карта хранения для вашего дома'
-    : 'Запишите, где лежат ваши вещи.';
   inventoryStatus.textContent = query || filters ? `Найдено: ${matches.length}` : '';
   results.querySelector('.inventory-columns').hidden = !matches.length;
   matchesList.replaceChildren();
@@ -719,7 +760,8 @@ const topbar = document.querySelector('#workspace > .topbar');
 function setWelcomeVisible(visible) {
   document.querySelector('#workspace').classList.toggle('welcome-state', visible);
   welcomeScreen.hidden = !visible;
-  search.placeholder = visible ? 'Вещь, место или тег' : 'Найти вещь';
+  setCatalogLayout(visible && preferGallery);
+  search.placeholder = visible ? 'Поиск вещей' : 'Найти вещь';
   document.querySelector('#welcome-plans').hidden = !visible;
   const brandContainer = visible ? topbar : sidebar;
   if (brand.parentElement !== brandContainer) brandContainer.prepend(brand);
@@ -1362,8 +1404,33 @@ function renderFloorPlan(building, ownRooms) {
       document.querySelector('#floor-navigation').focus({ preventScroll: true });
     }));
   }
-  header.append(actions);
+  const heading = element('h2', '', floorLabel(activeFloor));
+  header.append(heading, actions);
   overview.append(header);
+
+  const placed = ownRooms.filter(candidate => candidate.buildingRect);
+  if (!placed.length) {
+    if (!ownRooms.length) overview.append(element('p', 'floor-hint', 'Добавьте первую комнату, чтобы расставить мебель и указать, где лежат вещи.'));
+    return;
+  }
+  const plan = element('div', 'floor-preview');
+  plan.id = 'floor-preview';
+  plan.hidden = true;
+  const layout = element('div', 'building-room-plan');
+  drawBuildingRooms(layout, building, placed, selectRoom);
+  plan.append(layout);
+  if (placed.length !== ownRooms.length) {
+    plan.append(element('p', 'floor-hint', 'Комнаты без места на плане доступны в списке ниже.'));
+  }
+  const toggle = estateButton('Показать план', () => {
+    plan.hidden = !plan.hidden;
+    toggle.textContent = plan.hidden ? 'Показать план' : 'Скрыть план';
+    toggle.setAttribute('aria-expanded', String(!plan.hidden));
+  });
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', plan.id);
+  actions.prepend(toggle);
+  overview.append(plan);
 }
 function renderHome() {
   const ownRooms = floorRooms(), building = activeBuilding();
@@ -1373,16 +1440,6 @@ function renderHome() {
   document.querySelector('#home-illustration').hidden = !homeOpen || plotOpen;
   document.querySelector('#home-illustration h1').textContent = building.name;
   document.querySelector('#home-illustration').classList.toggle('outbuilding-hero', building.id !== 'main-house');
-  const heroImage = document.querySelector('#home-illustration img');
-  const illustration = building.id === 'main-house' ? 'home' : building.kind === 'gazebo' ? 'gazebo' : 'workshop';
-  const illustrationAlt = {
-    home: 'Дом в холме с круглой дверью и большим деревом',
-    gazebo: 'Круглая деревянная беседка с плавными арками',
-    workshop: 'Деревянная постройка в саду',
-  };
-  heroImage.dataset.illustration = illustration;
-  RoomoryTheme.renderIllustration(heroImage);
-  heroImage.alt = illustrationAlt[illustration];
   document.querySelector('#home-overview').setAttribute('aria-label', `${building.name}, ${floorLabel(activeFloor)}, комнаты`);
   document.querySelector('#home-button').setAttribute('aria-pressed', String(!plotOpen && activeBuildingId === 'main-house'));
   document.querySelector('#page-title').textContent = homeOpen ? building.name : room.name;
