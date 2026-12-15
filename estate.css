@@ -191,55 +191,6 @@
 #building-navigation[hidden],#export-project[hidden],#import-project[hidden]{display:none!important}.account-links{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}.account-links #demo-link{grid-column:1/-1}.account-links #theme-toggle{margin:0}.project-menu:has(#new-project:only-of-type){min-width:0}
 #building-floor-overview{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;margin-bottom:20px!important}#building-floor-overview .floor-plan-heading{margin:0;justify-content:flex-end}
 
-#welcome-screen[hidden],
-body:has(#workspace.welcome-state) .sidebar { display: none !important; }
-#workspace.welcome-state {
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 1360px);
-  margin-inline: auto;
-  padding-inline: clamp(16px, 5vw, 64px);
-}
-#workspace.welcome-state > .topbar { align-items: center; }
-#workspace.welcome-state .brand { margin: 0; }
-#workspace.welcome-state .breadcrumb { display: none; }
-#workspace.welcome-state .account-links { position: static; }
-#welcome-screen { margin-top: clamp(24px, 5vh, 48px); }
-#welcome-title {
-  margin: 0 0 12px;
-  color: #526345;
-  font: 500 clamp(32px, 4vw, 54px)/1.15 Palatino, Georgia, serif;
-  letter-spacing: -.7px;
-}
-.welcome-description {
-  max-width: 68ch;
-  margin: 0 0 clamp(22px, 4vh, 36px);
-  color: #615a46;
-  font-size: 16px;
-  line-height: 1.65;
-}
-.welcome-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
-.welcome-choices > button {
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #e3dbc6;
-  background: #fffaf0;
-  color: #526345;
-  text-align: left;
-}
-.welcome-choices > button:hover { border-color: #9caa85; }
-.welcome-choices img { display: block; width: 100%; height: clamp(188px, min(25vw, 39vh), 360px); object-fit: cover; }
-.welcome-choices > button > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: clamp(14px, 2vw, 24px);
-}
-.welcome-choices strong { font: 600 25px Palatino, Georgia, serif; }
-.welcome-choices small { display: block; margin-top: 4px; color: #615a46; font-size: 14px; }
-.welcome-choices b { font-size: 20px; }
-
 .plan-stage { min-height: 0; padding: clamp(12px, 2vw, 26px); }
 .card-header p { margin: 0; }
 .furniture { container-type: size; }
@@ -318,22 +269,4 @@ body:has(#workspace.welcome-state) .sidebar { display: none !important; }
     content: attr(data-label) ' · ';
   }
   .inventory-edit { min-height: 40px; margin-top: 3px; }
-}
-
-@media (max-width: 600px) {
-  #workspace.welcome-state > .topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 6px 12px;
-  }
-  #workspace.welcome-state .topbar .backup-actions { display: contents; }
-  #workspace.welcome-state .brand { grid-area: 1 / 1; align-self: center; justify-self: start; font-size: clamp(22px, 6.4vw, 25px); }
-  #workspace.welcome-state .brand-house { width: 34px; height: 34px; }
-  #workspace.welcome-state .account-links { grid-area: 1 / 2 / span 2; margin: 0; }
-  #workspace.welcome-state #project-tools { grid-area: 2 / 1; justify-self: start; }
-  .welcome-description { font-size: 15px; }
-  .welcome-choices { grid-template-columns: 1fr; gap: 14px; }
-  .welcome-choices img { height: clamp(130px, 39vw, 224px); }
-  .welcome-choices strong { font-size: 23px; }
 }

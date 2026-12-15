@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#526339">
   <meta name="description" content="Roomory — список вещей и мест хранения. Запишите, куда убрали вещь, и найдите её по названию или тегу.">
-  <title>Roomory — план хранения</title>
+  <title>Roomory — мои вещи</title>
   <link rel="icon" type="image/svg+xml" href="assets/hobbit-mark.svg">
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="woodland.css"><link rel="stylesheet" href="estate.css"><script src="furniture.js" defer></script><script src="room-geometry.js" defer></script><script src="wall-geometry.js" defer></script><script src="estate.js" defer></script><script src="data.js" defer></script><script src="demo.js" defer></script><script src="app.js" defer></script><script src="account.js" defer></script>
@@ -14,18 +14,24 @@
 <body>
   <aside class="sidebar">
     <a class="brand" href="./" aria-label="Roomory, главная"><img class="brand-house" src="assets/hobbit-mark.svg" alt="">Roomory<span class="brand-dot">.</span></a>
-    <button id="home-button" class="home-name" type="button"><span>⌂</span> Мой дом <span>↗</span></button>
-    <button id="plot-button" class="home-name" type="button" aria-pressed="false"><span>▦</span> Мой участок <span>↗</span></button><div id="building-navigation" aria-label="Постройки"></div>
+    <button id="back-to-items" class="home-name" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Package"/></svg> Мои вещи</button>
+    <button id="home-button" class="home-name" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#House"/></svg> Мой дом <span>↗</span></button>
+    <button id="plot-button" class="home-name" type="button" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Trees"/></svg> Мой участок <span>↗</span></button><div id="building-navigation" aria-label="Постройки"></div>
     <label id="floor-navigation-label" for="floor-navigation">Этаж<select id="floor-navigation"></select></label>
     <div class="rooms-heading">КОМНАТЫ <span>03</span></div><button id="new-room" class="sidebar-add-room add-button" type="button">＋ Добавить комнату</button><div id="room-navigation" class="room-navigation"></div>
 
   </aside>
   <main id="workspace">
     <header class="topbar">
+      <nav id="welcome-plans" aria-label="Разделы проекта" hidden>
+        <button id="welcome-items" type="button" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Package"/></svg> Мои вещи</button>
+        <button id="welcome-home" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#House"/></svg> Мой дом</button>
+        <button id="welcome-plot" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Trees"/></svg> Мой участок</button>
+      </nav>
       <div class="breadcrumb"><span id="breadcrumb-building">Мой дом</span> <span aria-hidden="true">/</span> <strong id="breadcrumb-room">Спальня</strong></div>
       <div class="backup-actions">
         <details id="project-tools">
-          <summary>Проект</summary>
+          <summary aria-label="Меню проекта" title="Меню проекта"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#FolderOpen"/></svg><span>Проект</span></summary>
           <div class="project-menu">
             <button id="new-project" type="button">Новый проект</button>
             <button id="export-project" type="button">Экспорт JSON</button>
@@ -33,55 +39,60 @@
           </div>
         </details>
         <div class="account-links">
-          <button id="show-account" type="button">Аккаунт</button>
-          <button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><span aria-hidden="true">☾</span></button>
-          <a id="demo-link" href="?demo=cozy&amp;view=home" target="_blank" rel="noopener">Посмотреть пример</a>
+          <button id="show-account" type="button" aria-label="Аккаунт" title="Аккаунт"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#UserRound"/></svg><span>Аккаунт</span></button>
+          <button id="theme-toggle" type="button" aria-label="Ночная тема" aria-pressed="false" title="Включить ночную тему"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Moon"/></svg><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Sun"/></svg></button>
+          <a id="demo-link" href="?demo=cozy&amp;view=inventory">Посмотреть пример</a>
         </div>
         <input id="import-file" type="file" accept=".json,application/json" hidden>
       </div>
     </header>
-    <section id="welcome-screen" aria-labelledby="welcome-title" hidden>
-      <h1 id="welcome-title" tabindex="-1">Мои вещи</h1>
-      <p class="welcome-description">Запишите, что убрали и где это лежит. Начните с одной вещи.</p>
-    </section>
     <figure id="plot-illustration" class="home-illustration home-hero plot-hero" hidden><img src="assets/hobbit-garden.png" data-illustration="garden" loading="lazy" decoding="async" alt="Сад с дорожками, яблоней и деревянными постройками" width="2192" height="736"><figcaption><h1 id="plot-title">Мой участок</h1></figcaption></figure>
     <section class="page-heading"><div><h1 id="page-title">Спальня</h1></div><div class="room-summary"><strong id="room-area">20<span> м²</span></strong><span>площадь комнаты</span></div></section>
     <section class="search-section inventory-search" aria-label="Поиск вещей">
-      <div class="inventory-search-bar">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-          <label class="sr-only" for="search">Найти вещь</label>
-          <input id="search" type="search" placeholder="Найти вещь…" autocomplete="off" aria-controls="search-results">
-          <button id="inventory-toggle" type="button" aria-expanded="false" aria-controls="search-results">Все вещи <span aria-hidden="true">⌄</span></button>
+      <div class="inventory-hero">
+        <section id="welcome-screen" aria-labelledby="welcome-title" hidden>
+          <h1 id="welcome-title" tabindex="-1">Мои вещи</h1>
+          <p class="welcome-description"></p>
+        </section>
+        <div class="inventory-search-bar">
+          <div class="search-wrap">
+            <svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Search"/></svg>
+            <label class="sr-only" for="search">Найти вещь</label>
+            <input id="search" type="search" placeholder="Найти вещь" autocomplete="off" aria-controls="search-results">
+            <kbd aria-hidden="true">/</kbd>
+            <button id="inventory-toggle" type="button" aria-expanded="false" aria-controls="search-results">Все вещи <span aria-hidden="true">⌄</span></button>
+          </div>
+          <button id="quick-add" class="primary-button add-button" type="button"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Plus"/></svg> Добавить вещь</button>
         </div>
-        <button id="quick-add" class="primary-button add-button" type="button">＋ Добавить вещь</button>
       </div>
       <div id="search-results" class="search-results" hidden>
-        <div id="inventory-filters" class="inventory-filters">
-          <label>Объект хранения<select id="inventory-object-filter"><option value="">Все объекты</option></select></label>
-          <label>Тег<select id="inventory-tag-filter"><option value="">Все теги</option></select></label>
-          <label>Сортировка<select id="inventory-sort">
-            <option value="name-asc">Название: А–Я</option><option value="name-desc">Название: Я–А</option><option value="place">Место хранения</option>
-          </select></label>
+        <div class="inventory-tools">
+          <div class="inventory-tabs" role="group" aria-label="Показать вещи">
+            <button type="button" id="all-items" aria-pressed="true">Все вещи <span id="all-count"></span></button>
+            <button type="button" id="favorite-items" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#Star"/></svg> Избранное</button>
+          </div>
+          <div class="inventory-options">
+            <button type="button" id="filter-toggle" aria-label="Фильтры" aria-controls="inventory-filters" aria-expanded="false"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#SlidersHorizontal"/></svg><span>Фильтры</span><b hidden></b></button>
+            <label class="sort-control"><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#ArrowDownUp"/></svg><span id="sort-title">По названию</span><svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#ChevronDown"/></svg>
+              <select id="inventory-sort" aria-label="Сортировка">
+                <option value="name-asc">По названию (А–Я)</option>
+                <option value="name-desc">По названию (Я–А)</option>
+                <option value="place">По месту хранения</option>
+              </select>
+            </label>
+          </div>
         </div>
+        <div id="inventory-filters" class="inventory-filters" hidden>
+          <label>Место хранения<select id="inventory-object-filter"><option value="">Все места</option></select></label>
+          <label>Тег<select id="inventory-tag-filter"><option value="">Все теги</option></select></label>
+          <button type="button" id="reset-filters">Сбросить</button>
+        </div>
+        <div class="inventory-columns" aria-hidden="true"><span>Вещь</span><span>Где лежит</span><span>Количество</span></div>
         <div id="inventory-matches" aria-label="Список вещей"></div>
         <button id="inventory-more" type="button" hidden>Показать ещё</button>
       </div>
       <p id="search-status" class="search-status" role="status"></p>
     </section>
-    <details id="welcome-plans" hidden>
-      <summary>План дома и участка</summary>
-      <div class="welcome-choices">
-        <button id="welcome-home" type="button" aria-labelledby="welcome-home-label" aria-describedby="welcome-home-description">
-          <img src="assets/hobbit-home.png" data-illustration="home" alt="">
-          <span><span><strong id="welcome-home-label">Мой дом</strong><small id="welcome-home-description">Этажи, комнаты и мебель</small></span><b aria-hidden="true">↗</b></span>
-        </button>
-        <button id="welcome-plot" type="button" aria-labelledby="welcome-plot-label" aria-describedby="welcome-plot-description">
-          <img src="assets/hobbit-garden.png" data-illustration="garden" alt="">
-          <span><span><strong id="welcome-plot-label">Мой участок</strong><small id="welcome-plot-description">Гараж, сарай и другие постройки</small></span><b aria-hidden="true">↗</b></span>
-        </button>
-      </div>
-    </details>
 <section id="plot-workspace" hidden aria-labelledby="plot-title">
   <div class="plot-heading"><h2>План участка</h2><button id="edit-plot" class="plot-resize-button" type="button">↔ Изменить размеры участка</button></div>
   <div class="plot-layout">
@@ -153,9 +164,20 @@
   <form id="quick-item-form" novalidate>
     <div class="dialog-header"><h2 id="quick-item-title">Добавить вещь</h2><button id="close-quick-item" type="button" aria-label="Закрыть">×</button></div>
     <label>Название вещи<input id="quick-name" maxlength="80" required placeholder="Например, переходник"></label>
-    <label>Объект хранения<input id="quick-object" maxlength="120" list="quick-object-options" autocomplete="off" placeholder="Коричневый шкаф рядом с кладовкой"></label>
-    <datalist id="quick-object-options"></datalist>
-    <label>Место в объекте<input id="quick-place" maxlength="120" placeholder="Третья полка"></label>
+    <div id="quick-mode" role="group" aria-label="Как указать место хранения">
+      <button type="button" id="manual-mode" aria-pressed="true">Вручную</button>
+      <button type="button" id="plan-mode" aria-pressed="false">Из плана</button>
+    </div>
+    <div id="manual-fields">
+      <label>Где лежит<input id="quick-object" maxlength="120" list="quick-object-options" autocomplete="off" placeholder="Шкаф у кладовки"></label>
+      <datalist id="quick-object-options"></datalist>
+      <label>Полка или ящик<input id="quick-place" maxlength="120" placeholder="Третья полка"></label>
+    </div>
+    <div id="plan-fields" hidden>
+      <label>Комната<select id="quick-room"></select></label>
+      <label>Мебель<select id="quick-furniture"></select></label>
+      <label>Полка или ящик<select id="quick-section"></select></label>
+    </div>
     <details id="quick-item-more">
       <summary>Описание, теги и количество</summary>
       <label>Описание<textarea id="quick-note" maxlength="1000" rows="2" placeholder="Синий, в чехле"></textarea></label>

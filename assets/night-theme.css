@@ -92,10 +92,6 @@
 :root[data-theme="night"] :is(.estate-building-title, .inventory-name button, .inventory-quantity) { color: var(--green); }
 :root[data-theme="night"] .inventory-table th,
 :root[data-theme="night"] :is(.inventory-furniture, .inventory-place, .inventory-note)::before { color: var(--muted); }
-:root[data-theme="night"] #welcome-title { color: #e8dfcb; }
-:root[data-theme="night"] .welcome-choices > button { background: #152238; border-color: #30415b; color: #e8dfcb; }
-:root[data-theme="night"] .welcome-choices > button:hover { border-color: var(--green); }
-:root[data-theme="night"] :is(.welcome-description, .welcome-choices small) { color: var(--muted); }
 
 :root[data-theme="night"] :is(.editor-toolbar, .object-controls, .content-toolbar, .dialog-header, .dialog-footer, .wall-tools, .wall-context, .floor-plan-actions, .estate-actions, .estate-move-controls, .shape-rotation-controls, .draft-room-actions, .division-action-bar, .stacked-items) button,
 :root[data-theme="night"] :is(.plot-heading .plot-resize-button, .empty-room button, .show-object-wall, .inventory-edit, .section-edit, #undo-room-split, #account-toggle-password) {

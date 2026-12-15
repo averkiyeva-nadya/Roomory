@@ -273,8 +273,10 @@ function allInventoryRows() {
     for (const furniture of matchRoom.furniture) {
       for (const section of furniture.sections) {
         const wallInfo = furniture.wall ? ` · ${WG.labels[furniture.wall]}, ${format(furniture.elevation ?? 0)} м от пола` : '';
-        const place = `${roomPath(matchRoom)} → ${furniture.name} → ${section.name}${wallInfo}`;
-        for (const item of section.items) rows.push({ item, object: furniture.name, place, matchRoom, furniture });
+        const genericShelf = furniture.type === 'shelf' && section.name === 'На полке';
+        const shelf = section.system || genericShelf ? '' : section.name;
+        const place = [roomPath(matchRoom), furniture.name, shelf].filter(Boolean).join(' → ') + wallInfo;
+        for (const item of section.items) rows.push({ item, object: furniture.name, place, matchRoom, furniture, shelf });
       }
     }
   }
@@ -296,6 +298,140 @@ function fillInventoryFilter(select, label, values) {
   select.replaceChildren(options);
   if (choices.some(([key]) => key === selected)) select.value = selected;
 }
+const allItemsButton = document.querySelector('#all-items');
+const favoriteItemsButton = document.querySelector('#favorite-items');
+const filterToggle = document.querySelector('#filter-toggle');
+const inventoryFilters = document.querySelector('#inventory-filters');
+
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  use.setAttribute('href', 'assets/icons.svg#' + name);
+  svg.classList.add('ui-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(use);
+  return svg;
+}
+
+const itemSymbols = [
+  [/аптеч|лекарств/, 'Archive', 'rose'],
+  [/альбом|книг|атлас|тетрад|журнал/, 'BookOpen', 'sage'],
+  [/фото|камер|объектив|бинокл/, 'Camera', 'blue'],
+  [/ключ/, 'KeyRound', 'gold'],
+  [/одежд|шарф|рубаш|пальто|перчат|куртк/, 'Shirt', 'rose'],
+  [/документ|паспорт|бумаг/, 'FileText', 'blue'],
+  [/семена|растени|ваз[аы]|цвет/, 'Flower2', 'rose'],
+  [/кабель|флеш|заряд|удлин|переходник|фонар|гирлянд/, 'Plug', 'blue'],
+  [/насос|инструмент|секатор|дрель|молот|отверт/, 'Wrench', 'sage'],
+  [/чай|чашк|кофе|термос/, 'CupSoda', 'gold'],
+  [/плед|подуш|белье/, 'Armchair', 'gold'],
+  [/зимн|елочн/, 'Snowflake', 'blue'],
+  [/чемодан|сумк|сапог|кроссов/, 'ShoppingBag', 'rose'],
+];
+
+function inventoryRow(row) {
+  const { item, place, furniture, matchRoom } = row;
+  const wrapper = element('div', 'inventory-row');
+  const button = element('button', 'search-result');
+  button.type = 'button';
+  const name = RoomoryData.searchKey(item.name);
+  const [, symbol, tone] = itemSymbols.find(([pattern]) => pattern.test(name)) ?? [null, 'Package', 'sage'];
+  const image = element('span', 'item-symbol ' + tone);
+  image.append(icon(symbol));
+  const info = element('span', 'inventory-info');
+  info.append(element('strong', '', item.name));
+  if (item.note) info.append(element('small', 'inventory-description', item.note));
+  if (item.tags?.length) {
+    const tags = element('span', 'inventory-tags');
+    for (const tag of item.tags) tags.append(element('span', '', tag));
+    info.append(tags);
+  }
+  const address = element('span', 'inventory-address');
+  const location = furniture ? [furniture.name, row.shelf] : [item.object, item.place];
+  address.append(element('span', '', location.filter(Boolean).join(' · ') || 'Место не указано'));
+  if (matchRoom) {
+    address.append(element('small', '', [buildingName(matchRoom), floorLabel(matchRoom.floor), matchRoom.name].join(' · ')));
+  }
+  button.title = place;
+  button.append(image, info, address, element('span', 'inventory-amount', item.quantity + ' шт.'), icon('ChevronRight'));
+  button.addEventListener('click', () => furniture ? openPlannedItem(row) : openQuickItem(item));
+
+  const favorite = element('button', 'item-favorite');
+  favorite.type = 'button';
+  favorite.setAttribute('aria-pressed', String(Boolean(item.favorite)));
+  favorite.title = item.favorite ? 'Убрать из избранного' : 'Добавить в избранное';
+  favorite.setAttribute('aria-label', favorite.title + ' — ' + item.name);
+  favorite.append(icon('Star'));
+  favorite.addEventListener('click', () => {
+    const position = [...matchesList.children].indexOf(wrapper);
+    if (item.favorite) delete item.favorite;
+    else item.favorite = true;
+    const saved = saveSelection();
+    renderSearch();
+    if (!saved) inventoryStatus.textContent = 'Изменения только в этой вкладке. Скачайте экспорт JSON.';
+    const next = matchesList.children[position] ?? matchesList.lastElementChild;
+    (next?.querySelector('.item-favorite') ?? favoriteItemsButton).focus({ preventScroll: true });
+  });
+  wrapper.append(button, favorite);
+  return wrapper;
+}
+
+function setInventoryTab(favorites) {
+  favoriteItemsButton.setAttribute('aria-pressed', String(favorites));
+  allItemsButton.setAttribute('aria-pressed', String(!favorites));
+}
+function setFiltersVisible(visible) {
+  filterToggle.setAttribute('aria-expanded', String(visible));
+  inventoryFilters.hidden = !visible;
+}
+filterToggle.addEventListener('click', () => setFiltersVisible(inventoryFilters.hidden));
+document.querySelector('#reset-filters').addEventListener('click', () => {
+  inventoryObjectFilter.value = inventoryTagFilter.value = '';
+  refreshInventory();
+});
+for (const tab of [allItemsButton, favoriteItemsButton]) {
+  tab.addEventListener('click', () => {
+    setInventoryTab(tab === favoriteItemsButton);
+    refreshInventory();
+  });
+}
+
+function renderInventoryEmpty(empty, favorites) {
+  const panel = element('div', 'inventory-empty-state');
+  if (empty) {
+    const art = element('img');
+    art.src = 'assets/hobbit-treasure-cutout.png';
+    art.alt = '';
+    panel.append(art, element('h2', '', 'Что вы убрали на хранение?'),
+      element('p', '', 'Начните с одной вещи. Например, запишите, что зимние шины лежат в гараже у дальней стены.'));
+    const start = element('button', '', 'Добавить первую вещь');
+    start.type = 'button';
+    start.prepend(icon('Plus'));
+    start.addEventListener('click', () => openQuickItem());
+    panel.append(start);
+  } else {
+    panel.append(icon(favorites ? 'Star' : 'Search'),
+      element('h2', '', favorites ? 'Пока нет избранных вещей' : 'Ничего не нашлось'),
+      element('p', '', favorites ? 'Нажмите звёздочку рядом с вещью, чтобы она появилась здесь.' : 'Попробуйте другое название или место хранения.'));
+    const term = search.value.trim();
+    if (term && !favorites && term.length <= quickDialogFields.name.maxLength) {
+      const add = element('button', '', 'Добавить «' + term + '»');
+      add.type = 'button';
+      add.prepend(icon('Plus'));
+      add.addEventListener('click', () => openQuickItem(null, term));
+      panel.append(add);
+    }
+    const reset = element('button', '', 'Показать все вещи');
+    reset.type = 'button';
+    reset.addEventListener('click', () => {
+      inventoryToggle.click();
+      search.focus();
+    });
+    panel.append(reset);
+  }
+  matchesList.append(panel);
+}
+
 function toggleInventory(open) {
   results.hidden = !open;
   inventoryToggle.setAttribute('aria-expanded', String(open));
@@ -306,12 +442,17 @@ function closeInventory(clearFilters = false) {
   search.value = '';
   toggleInventory(false);
   inventoryStatus.textContent = '';
+  setInventoryTab(false);
+  setFiltersVisible(false);
   if (clearFilters) {
     inventoryObjectFilter.value = inventoryTagFilter.value = '';
     inventorySort.value = 'name-asc';
   }
 }
 function openPlannedItem({ matchRoom, furniture, item, place }) {
+  setInventoryTab(false);
+  setFiltersVisible(false);
+  inventoryObjectFilter.value = inventoryTagFilter.value = '';
   movingId = null; setActiveRoom(matchRoom); plotOpen = false; homeOpen = false;
   viewMode = furniture.wall ? 'wall' : 'top';
   if (furniture.wall) activeWall = furniture.wall;
@@ -328,11 +469,14 @@ function renderSearch() {
   const words = query.split(/\s+/).filter(Boolean);
   if (!cachedInventoryRows) {
     cachedInventoryRows = allInventoryRows();
-    fillInventoryFilter(inventoryObjectFilter, 'Все объекты', cachedInventoryRows.map(row => row.object));
+    fillInventoryFilter(inventoryObjectFilter, 'Все места', cachedInventoryRows.map(row => row.object));
     fillInventoryFilter(inventoryTagFilter, 'Все теги', cachedInventoryRows.flatMap(row => row.item.tags ?? []));
   }
   const rows = cachedInventoryRows;
+  results.querySelector('.inventory-tools').hidden = !rows.length;
+  const favorites = favoriteItemsButton.getAttribute('aria-pressed') === 'true';
   const matches = rows.filter(({ item, object, place }) => {
+    if (favorites && !item.favorite) return false;
     if (inventoryObjectFilter.value && RoomoryData.searchKey(object) !== inventoryObjectFilter.value) return false;
     const tags = item.tags ?? [];
     if (inventoryTagFilter.value && !tags.some(tag => RoomoryData.searchKey(tag) === inventoryTagFilter.value)) return false;
@@ -346,28 +490,27 @@ function renderSearch() {
     return (sortBy === 'name-desc' ? -byName : byName) || inventoryCollator.compare(a.place, b.place);
   });
   toggleInventory(true);
-  inventoryStatus.textContent = `Найдено: ${matches.length}`;
+  const filters = [inventoryObjectFilter.value, inventoryTagFilter.value].filter(Boolean).length;
+  const badge = filterToggle.querySelector('b');
+  badge.hidden = filters === 0;
+  badge.textContent = String(filters);
+  document.querySelector('#sort-title').textContent = inventorySort.selectedOptions[0].textContent;
+  document.querySelector('#all-count').textContent = rows.length;
+  document.querySelector('.welcome-description').textContent = rows.length
+    ? 'Карта хранения для вашего дома'
+    : 'Запишите, где лежат ваши вещи.';
+  inventoryStatus.textContent = query || filters ? `Найдено: ${matches.length}` : '';
+  results.querySelector('.inventory-columns').hidden = !matches.length;
   matchesList.replaceChildren();
-  if (!matches.length) matchesList.append(element('p', 'no-results', rows.length ? 'Ничего не найдено. Попробуйте другой запрос или сбросьте фильтр.' : 'Список пока пуст. Добавьте первую вещь.'));
-  for (const row of matches.slice(0, visibleInventoryRows)) {
-    const { item, place, furniture } = row;
-    const button = element('button', 'search-result');
-    button.type = 'button';
-    button.append(element('strong', '', item.name), element('small', 'inventory-address', place || 'Место не указано'));
-    if (item.note) button.append(element('small', 'inventory-description', item.note));
-    if (item.tags?.length) {
-      const tags = element('span', 'inventory-tags');
-      for (const tag of item.tags) tags.append(element('span', '', tag));
-      button.append(tags);
-    }
-    button.addEventListener('click', () => furniture ? openPlannedItem(row) : openQuickItem(item));
-    matchesList.append(button);
-  }
+  if (!matches.length) renderInventoryEmpty(!rows.length && !query && !favorites, favorites && !rows.some(row => row.item.favorite));
+  for (const row of matches.slice(0, visibleInventoryRows)) matchesList.append(inventoryRow(row));
   inventoryMore.hidden = visibleInventoryRows >= matches.length;
 }
 inventoryToggle.addEventListener('click', () => {
-  const filtered = search.value.trim() || inventoryObjectFilter.value || inventoryTagFilter.value;
+  const filtered = search.value.trim() || inventoryObjectFilter.value || inventoryTagFilter.value
+    || favoriteItemsButton.getAttribute('aria-pressed') === 'true' || !welcomeScreen.hidden;
   if (!results.hidden && !filtered) { listPinned = false; toggleInventory(false); inventoryStatus.textContent = ''; return; }
+  setInventoryTab(false);
   search.value = inventoryObjectFilter.value = inventoryTagFilter.value = '';
   listPinned = true;
   visibleInventoryRows = 50;
@@ -379,7 +522,7 @@ inventoryMore.addEventListener('click', () => {
   const firstNewRow = visibleInventoryRows;
   visibleInventoryRows += 50;
   renderSearch();
-  matchesList.children[firstNewRow]?.focus();
+  matchesList.children[firstNewRow]?.querySelector('button').focus();
 });
 search.addEventListener('input', () => {
   if (foundItemId !== null) { foundItemId = null; renderDetails(); }
@@ -390,8 +533,10 @@ search.addEventListener('focus', () => { if (search.value.trim() && results.hidd
 matchesList.addEventListener('keydown', event => {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
   event.preventDefault();
-  const sibling = event.key === 'ArrowDown' ? event.target.nextElementSibling : event.target.previousElementSibling;
-  if (sibling) sibling.focus();
+  const row = event.target.closest('.inventory-row');
+  if (!row) return;
+  const sibling = event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+  if (sibling) sibling.querySelector('button').focus();
   else if (event.key === 'ArrowUp') search.focus();
   else if (!inventoryMore.hidden) inventoryMore.focus();
 });
@@ -404,6 +549,14 @@ search.addEventListener('keydown', event => {
 });
 document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return;
+  if (event.key === 'Escape' && !welcomeScreen.hidden) {
+    event.preventDefault();
+    closeInventory(true);
+    listPinned = true;
+    refreshInventory();
+    search.focus();
+    return;
+  }
   if (event.key === 'Escape' && !results.hidden) {
     listPinned = false;
     toggleInventory(false);
@@ -425,20 +578,74 @@ const quickItemForm = document.querySelector('#quick-item-form');
 const quickItemError = document.querySelector('#quick-item-error');
 const quickDialogFields = Object.fromEntries(['name', 'object', 'place', 'note', 'tags', 'quantity'].map(key => [key, document.querySelector(`#quick-${key}`)]));
 let quickItemTarget = null;
-function openQuickItem(item = null) {
-  quickItemTarget = item;
+const quickMode = document.querySelector('#quick-mode');
+const manualMode = document.querySelector('#manual-mode');
+const planMode = document.querySelector('#plan-mode');
+const planFields = document.querySelector('#plan-fields');
+const quickRoom = document.querySelector('#quick-room');
+const quickFurniture = document.querySelector('#quick-furniture');
+const quickSection = document.querySelector('#quick-section');
+
+function chooseQuickMode(planned) {
+  manualMode.setAttribute('aria-pressed', String(!planned));
+  planMode.setAttribute('aria-pressed', String(planned));
+  document.querySelector('#manual-fields').hidden = planned;
+  planFields.hidden = !planned;
+}
+
+function quickStorage() {
+  const matchRoom = rooms.find(candidate => candidate.id === quickRoom.value);
+  const furniture = matchRoom?.furniture.find(candidate => candidate.id === quickFurniture.value);
+  const section = furniture?.sections.find(candidate => candidate.id === quickSection.value);
+  return { matchRoom, furniture, section };
+}
+
+function fillQuickSections() {
+  const { furniture } = quickStorage();
+  ensureSections(furniture);
+  quickSection.replaceChildren(...furniture.sections.map(section => new Option(section.name, section.id)));
+  quickSection.value = preferredSection(furniture).id;
+}
+
+function fillQuickFurniture() {
+  const { matchRoom } = quickStorage();
+  quickFurniture.replaceChildren(...matchRoom.furniture.map(entry => new Option(entry.name, entry.id)));
+  if (matchRoom === room && selectedId && matchRoom.furniture.some(entry => entry.id === selectedId)) {
+    quickFurniture.value = selectedId;
+  }
+  fillQuickSections();
+}
+
+quickRoom.addEventListener('change', fillQuickFurniture);
+quickFurniture.addEventListener('change', fillQuickSections);
+manualMode.addEventListener('click', () => chooseQuickMode(false));
+planMode.addEventListener('click', () => chooseQuickMode(true));
+
+function openQuickItem(item = null, initialName = '') {
   quickItemForm.reset();
+  const availableRooms = rooms.filter(candidate => candidate.furniture.length);
+  quickMode.hidden = Boolean(item) || !availableRooms.length;
+  chooseQuickMode(!quickMode.hidden && welcomeScreen.hidden && !homeOpen && !plotOpen && availableRooms.includes(room));
+  if (!quickMode.hidden) {
+    quickRoom.replaceChildren(...availableRooms.map(candidate => new Option([candidate.name, floorLabel(candidate.floor), buildingName(candidate)].join(' · '), candidate.id)));
+    if (availableRooms.includes(room)) quickRoom.value = room.id;
+    fillQuickFurniture();
+  }
+  quickItemTarget = item;
+
   document.querySelector('#quick-item-title').textContent = item ? 'Редактировать вещь' : 'Добавить вещь';
   document.querySelector('#delete-quick-item').hidden = !item;
   for (const key of ['name', 'object', 'place', 'note']) quickDialogFields[key].value = item?.[key] ?? '';
+  if (!item) quickDialogFields.name.value = initialName;
   quickDialogFields.quantity.value = item?.quantity ?? 1;
   quickDialogFields.tags.value = item?.tags.join(', ') ?? '';
   document.querySelector('#quick-item-more').open = Boolean(item?.note || item?.tags.length || item?.quantity > 1);
-  const choices = inventoryChoices([...quickItems.map(item => item.object), ...rooms.flatMap(r => r.furniture.map(f => f.name))]).slice(0, 200);
+  const choices = inventoryChoices(quickItems.map(record => record.object)).slice(0, 200);
   document.querySelector('#quick-object-options').replaceChildren(...choices.map(([, value]) => new Option(value, value)));
   quickItemError.textContent = '';
   quickItemDialog.showModal();
-  quickDialogFields.name.focus();
+  if (initialName && planFields.hidden) quickDialogFields.object.focus();
+  else quickDialogFields.name.focus();
 }
 function finishQuickItem(message) {
   const saved = saveSelection();
@@ -448,7 +655,8 @@ function finishQuickItem(message) {
   listPinned = true;
   renderSearch();
   inventoryStatus.textContent = saved ? message : 'Изменения только в этой вкладке. Скачайте экспорт JSON.';
-  inventoryToggle.focus({ preventScroll: true });
+  if (welcomeScreen.hidden) inventoryToggle.focus({ preventScroll: true });
+  else search.focus({ preventScroll: true });
 }
 document.querySelector('#quick-add').addEventListener('click', () => openQuickItem());
 for (const id of ['close-quick-item', 'cancel-quick-item']) document.querySelector(`#${id}`).addEventListener('click', () => quickItemDialog.close());
@@ -473,7 +681,13 @@ quickItemForm.addEventListener('submit', event => {
     quickItemError.textContent = `В проекте может быть не более ${limits.itemsPerProject} записей вещей.`;
     return;
   }
-  if (quickItemTarget) Object.assign(quickItemTarget, { ...item, quantity });
+  if (!planFields.hidden) {
+    const { furniture, section } = quickStorage();
+    if (!section) { quickItemError.textContent = 'Выберите место на плане.'; return; }
+    quickItemError.textContent = createStoredItem(furniture, section, item.name, quantity, item.note, item.tags);
+    if (quickItemError.textContent) return;
+    if (welcomeScreen.hidden) renderRoom();
+  } else if (quickItemTarget) Object.assign(quickItemTarget, { ...item, quantity });
   else quickItems.push({ id: `item-${crypto.randomUUID()}`, ...item, quantity });
   quickItemDialog.close();
   finishQuickItem('Вещь сохранена.');
@@ -503,8 +717,9 @@ const sidebar = brand.parentElement;
 const topbar = document.querySelector('#workspace > .topbar');
 
 function setWelcomeVisible(visible) {
-  welcomeScreen.parentElement.classList.toggle('welcome-state', visible);
+  document.querySelector('#workspace').classList.toggle('welcome-state', visible);
   welcomeScreen.hidden = !visible;
+  search.placeholder = visible ? 'Вещь, место или тег' : 'Найти вещь';
   document.querySelector('#welcome-plans').hidden = !visible;
   const brandContainer = visible ? topbar : sidebar;
   if (brand.parentElement !== brandContainer) brandContainer.prepend(brand);
@@ -989,6 +1204,7 @@ importDialog.addEventListener('close', () => { const cancelled = pendingImport !
 document.querySelector('#confirm-import').addEventListener('click', () => {
   if (!pendingImport) return;
   const next = pendingImport;
+  const returnToInventory = !welcomeScreen.hidden;
   try {
     // Persist first: a quota/storage error leaves the current in-memory project intact.
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -1002,6 +1218,7 @@ document.querySelector('#confirm-import').addEventListener('click', () => {
   room = rooms.find(candidate => candidate.id === next.roomId) || emptyProjectRoom(); selectedId = next.selectedId; homeOpen = !room.id;
   pendingImport = null; importDialog.close(); storageReadFailed = false; document.querySelector('#storage-status').hidden = true;
   commit('Резервная копия восстановлена. Участок, постройки, комнаты и вещи сохранены.');
+  if (returnToInventory) showWelcome();
 });
 
 // Both views edit the same furniture records; a wall is a projection, not a copy.
@@ -1896,15 +2113,22 @@ if (requestedView.get('view') === 'wall' && room.id) {
 if (requestedView.get('view') === 'home') homeOpen = true;
 if (requestedView.get('view') === 'plot') plotOpen = true;
 renderRoom();
-if(!hasSavedProject && !storageReadFailed)openProjectStart(true);
+if (!hasSavedProject && !storageReadFailed && (requestedView.has('room') || ['home', 'plot', 'wall'].includes(requestedView.get('view')))) openProjectStart(true);
 
 function showWelcome() {
   setWelcomeVisible(true);
-  if (quickItems.length && results.hidden) { listPinned = true; refreshInventory(); }
+  closeInventory(true);
+  listPinned = true;
+  refreshInventory();
   window.scrollTo({ top: 0, behavior: 'instant' });
   document.querySelector('#welcome-title').focus({ preventScroll: true });
 }
 brand.addEventListener('click', event => { event.preventDefault(); showWelcome(); });
-document.querySelector('#welcome-home').addEventListener('click',()=>{openBuilding('main-house');if(!hasSavedProject&&!storageReadFailed)openProjectStart(true);});
+document.querySelector('#welcome-items').addEventListener('click', showWelcome);
+document.querySelector('#back-to-items').addEventListener('click', showWelcome);
+document.querySelector('#welcome-home').addEventListener('click', () => openBuilding('main-house'));
 document.querySelector('#welcome-plot').addEventListener('click',()=>document.querySelector('#plot-button').click());
-if(!requestedView.has('view')&&!requestedView.has('room')&&!isCozyDemo){startProjectDialog.close();showWelcome();}
+if (requestedView.get('view') === 'inventory' || (!requestedView.has('view') && !requestedView.has('room') && !isCozyDemo)) {
+  startProjectDialog.close();
+  showWelcome();
+}

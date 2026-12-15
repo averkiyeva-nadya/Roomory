@@ -102,6 +102,18 @@ const RoomoryDemo={
       "rotation": 0
     }
   ],
+  "quickItems": [
+    {
+      "id": "cozy-quick-1",
+      "name": "Аптечка",
+      "object": "Белый шкаф у двери",
+      "place": "Верхний ящик",
+      "quantity": 1,
+      "note": "Синий футляр",
+      "favorite": true,
+      "tags": ["в дорогу"]
+    }
+  ],
   "rooms": [
     {
       "id": "cozy-room-16",
@@ -355,6 +367,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-item-28",
                   "name": "Зарядка",
+                  "tags": ["в дорогу"],
                   "quantity": 1,
                   "note": "USB-C",
                   "icon": "▣"
@@ -476,6 +489,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-item-41",
                   "name": "Документы",
+                  "favorite": true,
                   "quantity": 4,
                   "note": "Верхняя настенная полка, 1,9 м от пола",
                   "icon": "▣"
@@ -651,6 +665,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-item-59",
                   "name": "Секатор",
+                  "tags": ["сад"],
                   "quantity": 1,
                   "note": "В зелёном чехле",
                   "icon": "▣"
@@ -671,6 +686,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-item-62",
                   "name": "Семена лаванды",
+                  "tags": ["сад"],
                   "quantity": 4,
                   "note": "Запас на весну",
                   "icon": "▣"
@@ -678,6 +694,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-item-63",
                   "name": "Семена ромашки",
+                  "tags": ["сад"],
                   "quantity": 2,
                   "note": "Посадить весной",
                   "icon": "▣"
@@ -803,6 +820,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-entry-dresser-item-1",
                   "name": "Ключи",
+                  "favorite": true,
                   "quantity": 1,
                   "note": "Запасной комплект",
                   "icon": "▣"
@@ -856,6 +874,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-pantry-shelf-item-1",
                   "name": "Чемодан",
+                  "tags": ["в дорогу"],
                   "quantity": 1,
                   "note": "Серый",
                   "icon": "▣"
@@ -863,6 +882,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-pantry-shelf-item-2",
                   "name": "Удлинитель",
+                  "tags": ["ремонт"],
                   "quantity": 2,
                   "note": "Три и пять метров",
                   "icon": "▣"
@@ -888,6 +908,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-pantry-box-item-1",
                   "name": "Ёлочные игрушки",
+                  "tags": ["праздники"],
                   "quantity": 12,
                   "note": "В бумажных пакетах",
                   "icon": "▣"
@@ -895,6 +916,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-pantry-box-item-2",
                   "name": "Гирлянда",
+                  "tags": ["праздники"],
                   "quantity": 2,
                   "note": "Для ёлки и окна",
                   "icon": "▣"
@@ -1162,6 +1184,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-garage-box-item-1",
                   "name": "Инструменты",
+                  "tags": ["ремонт"],
                   "quantity": 1,
                   "note": "Набор ключей и отвёрток",
                   "icon": "▣"
@@ -1169,6 +1192,7 @@ const RoomoryDemo={
                 {
                   "id": "cozy-garage-box-item-2",
                   "name": "Крепёж",
+                  "tags": ["ремонт"],
                   "quantity": 3,
                   "note": "Три небольшие упаковки",
                   "icon": "▣"

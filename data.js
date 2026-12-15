@@ -137,6 +137,7 @@ const RoomoryData = (() => {
             if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 999999) fail(`${shelf}: количество должно быть целым от 1 до 999999.`);
             const tags = normalizeTags(i.tags === undefined ? [] : i.tags);
             if (tags.length) value.tags = tags;
+            if (i.favorite === true) value.favorite = true;
             return value;
           });
           return section;
@@ -162,7 +163,7 @@ const RoomoryData = (() => {
       const where = `Быстрая запись ${index + 1}`;
       if (!object(item)) fail(`${where}: неверная запись вещи.`);
       if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 999999) fail(`${where}: количество должно быть целым от 1 до 999999.`);
-      return { id: id(item.id, where), ...quickFields(item), quantity: item.quantity };
+      return { id: id(item.id, where), ...quickFields(item), quantity: item.quantity, ...(item.favorite === true ? { favorite: true } : {}) };
     });
     const layouts = new Map();
     function layoutOf(room) {

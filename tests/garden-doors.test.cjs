@@ -24,7 +24,11 @@ test('cozy showcase has two complete floors, a round gazebo and useful garden ob
   assert.ok(result.trees.every(t => t.kind !== 'flowerbed' && t.variety !== 'pine'));
   const furniture = result.rooms.flatMap(r => r.furniture);
   assert.equal(furniture.filter(f => f.wall === 'north' && f.type === 'shelf').length, 2);
-  assert.equal(furniture.flatMap(f => f.sections.flatMap(s => s.items)).filter(i => i.name === 'Плед').length, 3);
+  const items = furniture.flatMap(f => f.sections.flatMap(s => s.items));
+  assert.equal(items.filter(i => i.name === 'Плед').length, 3);
+  assert.ok(items.some(i => i.favorite));
+  assert.ok(items.some(i => i.tags?.includes('ремонт')));
+  assert.ok(result.quickItems.some(i => i.favorite && i.object));
   assert.throws(() => D.validate({ ...demo, trees: [{ ...demo.trees[0], kind: 'unknown' }] }));
 });
 test('rectangular flowerbeds use both dimensions for collision and backup',()=>{const t={id:'flowers',kind:'flowerbed',name:'Ромашки',shape:'rectangle',width:4,depth:1.5,diameter:4,x:16,y:16};assert.deepEqual(E.treeBuilding(t),{id:'flowers',kind:'tree',x:16,y:16,width:4,depth:1.5,rotation:0,shape:'rectangle'});const p={version:1,...E.defaults(),trees:[t],rooms:[]};assert.deepEqual(D.validate(p).trees[0],t);assert.equal(E.validTree({...t,depth:0},plot,[]),false);assert.equal(E.validTree({...t,x:29},plot,[]),false);assert.throws(()=>D.validate({...p,trees:[{...t,shape:'triangle'}]}));});

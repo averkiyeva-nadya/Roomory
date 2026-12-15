@@ -24,13 +24,11 @@ const RoomoryTheme = (() => {
 
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('#theme-toggle');
-    const icon = toggle.querySelector('span');
 
     function render() {
       const night = root.dataset.theme === 'night';
       toggle.setAttribute('aria-pressed', String(night));
       toggle.title = night ? 'Включить дневную тему' : 'Включить ночную тему';
-      icon.textContent = night ? '☼' : '☾';
       document.querySelectorAll('img[data-illustration]').forEach(renderIllustration);
     }
 
