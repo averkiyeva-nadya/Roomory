@@ -6,6 +6,20 @@ const RoomoryData = (() => {
   const estate = typeof module !== 'undefined' ? require('./estate.js') : RoomoryEstate;
   const roomGeometry=typeof module!=='undefined'?require('./room-geometry.js'):RoomoryRoomGeometry;
   const MAX_BYTES = 5 * 1024 * 1024;
+  const photoLimit = 40 * 1024;
+  function photoFields(item) {
+    if (item.photo === undefined) return {};
+    const photo = item.photo;
+    const prefix = 'data:image/jpeg;base64,';
+    if (typeof photo !== 'string' || photo.length > photoLimit ||
+        !photo.startsWith(prefix + '/9j/') || (photo.length - prefix.length) % 4 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(photo.slice(prefix.length))) {
+      throw new Error('Некорректное фото вещи.');
+    }
+    const bytes = atob(photo.slice(prefix.length));
+    if (!bytes.endsWith('\xff\xd9')) throw new Error('Повреждённое фото вещи.');
+    return { photo };
+  }
   const limits = Object.freeze({
     buildings: 50,
     gardenObjects: 200,
@@ -133,7 +147,7 @@ const RoomoryData = (() => {
           section.items = list(s.items, limits.itemsPerSection, shelf).map(i => {
             if (++itemCount > limits.itemsPerProject) fail(`В проекте слишком много вещей: максимум ${limits.itemsPerProject} записей.`);
             if (!object(i)) fail(`${shelf}: неверная запись вещи.`);
-            const value = { id: id(i.id, shelf), name: text(i.name, 80, shelf), quantity: i.quantity, note: text(i.note ?? '', 1000, shelf, true), icon: text(i.icon ?? '▣', 8, shelf, true) || '▣' };
+            const value = { ...photoFields(i), id: id(i.id, shelf), name: text(i.name, 80, shelf), quantity: i.quantity, note: text(i.note ?? '', 1000, shelf, true), icon: text(i.icon ?? '▣', 8, shelf, true) || '▣' };
             if (!Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 999999) fail(`${shelf}: количество должно быть целым от 1 до 999999.`);
             const tags = normalizeTags(i.tags === undefined ? [] : i.tags);
             if (tags.length) value.tags = tags;
@@ -163,7 +177,7 @@ const RoomoryData = (() => {
       const where = `Быстрая запись ${index + 1}`;
       if (!object(item)) fail(`${where}: неверная запись вещи.`);
       if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 999999) fail(`${where}: количество должно быть целым от 1 до 999999.`);
-      return { id: id(item.id, where), ...quickFields(item), quantity: item.quantity, ...(item.favorite === true ? { favorite: true } : {}) };
+      return { id: id(item.id, where), ...quickFields(item), ...photoFields(item), quantity: item.quantity, ...(item.favorite === true ? { favorite: true } : {}) };
     });
     const layouts = new Map();
     function layoutOf(room) {
@@ -205,6 +219,6 @@ const RoomoryData = (() => {
     const furniture = project.rooms.flatMap(r => r.furniture);
     return { rooms: project.rooms.length, furniture: furniture.length, items: (project.quickItems?.length ?? 0) + furniture.reduce((total, f) => total + f.sections.reduce((count, s) => count + s.items.length, 0), 0) };
   }
-  return { MAX_BYTES, limits, normalizeTags, quickFields, searchKey, validate, parse, summary };
+  return { MAX_BYTES, photoLimit, limits, normalizeTags, quickFields, searchKey, validate, parse, summary };
 })();
 if (typeof module !== 'undefined') module.exports = RoomoryData;

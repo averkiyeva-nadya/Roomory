@@ -441,11 +441,11 @@ body:has(#workspace.welcome-state) { background: var(--list-page); }
   #reset-filters { grid-column: 1 / -1; }
 }
 @container inventory (max-width: 380px) {
-  .inventory-tabs svg, #search-results:not(.gallery) .item-symbol { display: none; }
+  .inventory-tabs svg, #search-results:not(.gallery) .item-symbol:not(.user-photo) { display: none; }
   .inventory-tabs { gap: 9px; }
   #workspace #filter-toggle { position: relative; }
   #filter-toggle b { position: absolute; top: -8px; right: -5px; }
-  #workspace .inventory-row .search-result {
+  #workspace .inventory-row .search-result:not(:has(.user-photo)) {
     grid-template-columns: minmax(0, 1fr) auto 34px;
     grid-template-areas: "info qty ." "address address .";
   }

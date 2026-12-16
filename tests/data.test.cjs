@@ -109,3 +109,22 @@ test('legacy furniture at the custom section limit can be saved after migration'
   furniture.sections.push({ id: 'extra-section', name: 'Лишняя полка', items: [] });
   assert.throws(() => data.validate(input), /пользовательских мест хранения/);
 });
+
+test('photos survive a backup for both quick entries and furniture items', () => {
+  const project = fixture();
+  const photo = 'data:image/jpeg;base64,/9j/2Q==';
+  const stored = project.rooms[0].furniture[0].sections[0].items[0];
+  stored.photo = photo;
+  project.quickItems = [{ id: 'q', name: 'Часы', photo, tags: [], quantity: 1 }];
+  const restored = data.parse(JSON.stringify(project), true);
+  assert.equal(restored.quickItems[0].photo, photo);
+  assert.equal(restored.rooms[0].furniture[0].sections[0].items[0].photo, photo);
+  for (const item of [stored, project.quickItems[0]]) {
+    for (const invalid of ['https://example.com/image.jpg', 'data:image/svg+xml;base64,AAAA',
+      'data:image/jpeg;base64,/9j/AAAA', photo + 'A'.repeat(data.photoLimit), null]) {
+      item.photo = invalid;
+      assert.throws(() => data.validate(project), /фото/);
+    }
+    item.photo = photo;
+  }
+});

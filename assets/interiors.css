@@ -219,3 +219,24 @@ body dialog .dialog-footer button:not(.primary-button, .danger-link), body dialo
   #workspace .floor-plan-actions button { font-size: 13px; padding: 7px 10px; flex-grow: 1; }
   #workspace .floor-plan-actions { width: 100%; }
 }
+
+.photo-controls { display: grid; gap: 8px; margin: 13px 0; }
+.photo-controls [hidden], .photo-controls [role=status]:empty { display: none !important; }
+.photo-controls img { width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; background: var(--paper); }
+.photo-controls > div { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog form .photo-controls button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px;
+  padding: 8px 13px; font: 550 14px var(--font); background: var(--list-panel);
+  border: 1px solid var(--line); color: var(--green);
+}
+dialog form .photo-controls button:hover { background: var(--list-soft); }
+.photo-controls [role=status] { font-size: 14px; color: var(--muted); }
+.item-symbol.user-photo, #workspace .item-icon.user-photo { overflow: hidden; background: var(--list-soft); }
+.item-symbol.user-photo img, .item-icon.user-photo img { width: 100%; height: 100%; display: block; object-fit: cover; min-height: 0; }
+#workspace .item-icon.user-photo { width: 38px; height: 38px; padding: 0; }
+#workspace .gallery .user-photo { position: relative; }
+#workspace .gallery .user-photo img { position: absolute; inset: 0; }
+
+dialog .dialog-footer .save-another { flex: 1 0 100%; min-height: 44px; white-space: normal; }
+dialog .save-another[hidden], dialog .batch-status:empty { display: none !important; }
+dialog .batch-status { color: var(--list-accent); font-size: 14px; overflow-wrap: anywhere; margin: 8px 0; }

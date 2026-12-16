@@ -234,6 +234,7 @@ function renderDetails() {
       row.dataset.itemId = item.id;
       row.setAttribute('aria-label', `Редактировать вещь «${item.name}», ${item.quantity} шт.`);
       const icon = element('span', 'item-icon', item.icon || '▣');
+      if (item.photo) showItemPhoto(icon, item.photo);
       icon.setAttribute('aria-hidden', 'true');
       const label = element('span', 'item-label');
       label.append(element('span', 'item-name', item.name));
@@ -329,7 +330,7 @@ const itemSymbols = [
   [/чемодан|сумк|сапог|кроссов/, 'ShoppingBag', 'rose'],
 ];
 
-// Tiles run left-to-right in each 4×4 contact sheet. No photos are saved in projects.
+// Tiles run left-to-right in each 4×4 contact sheet. Used when the item has no personal photo.
 const catalogPictures = [
   ['objects', ['альбом путешествий', 'аптечка', 'атлас', 'ваза', 'гирлянда', 'документы', 'елочные игрушки', 'зарядка',
     'плед', 'ключи', 'фотоаппарат', 'книга', 'совок', 'спортивная сумка', 'инструменты', 'чашка']],
@@ -338,9 +339,19 @@ const catalogPictures = [
   ['objects-three', ['постельное белье', 'рубашка', 'салфетка', 'сапоги', 'свечи', 'секатор', 'семена лаванды',
     'семена ромашки', 'спички', 'тетрадь', 'удлинитель', 'флешка', 'фломастеры', 'фонарик', 'чай с жасмином', 'чемодан']],
 ];
-function itemThumbnail(name) {
+function showItemPhoto(container, photo) {
+  const img = element('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.src = photo;
+  container.classList.add('user-photo');
+  container.replaceChildren(img);
+}
+
+function itemThumbnail(name, photo) {
   const image = element('span', 'item-symbol');
   image.setAttribute('aria-hidden', 'true');
+  if (photo) { showItemPhoto(image, photo); return image; }
   for (const [sheet, names] of catalogPictures) {
     const index = names.indexOf(name);
     if (index < 0) continue;
@@ -383,7 +394,7 @@ function inventoryRow(row) {
   const button = element('button', 'search-result');
   button.type = 'button';
   const name = RoomoryData.searchKey(item.name);
-  const image = itemThumbnail(name);
+  const image = itemThumbnail(name, item.photo);
   const info = element('span', 'inventory-info');
   info.append(element('strong', '', item.name));
   if (item.note) info.append(element('small', 'inventory-description', item.note));
@@ -618,6 +629,7 @@ const quickItemDialog = document.querySelector('#quick-item-dialog');
 const quickItemForm = document.querySelector('#quick-item-form');
 const quickItemError = document.querySelector('#quick-item-error');
 const quickDialogFields = Object.fromEntries(['name', 'object', 'place', 'note', 'tags', 'quantity'].map(key => [key, document.querySelector(`#quick-${key}`)]));
+const quickPhoto = RoomoryPhotos.picker(quickItemForm, quickDialogFields.name.closest('label'));
 let quickItemTarget = null;
 const quickMode = document.querySelector('#quick-mode');
 const manualMode = document.querySelector('#manual-mode');
@@ -662,8 +674,25 @@ quickFurniture.addEventListener('change', fillQuickSections);
 manualMode.addEventListener('click', () => chooseQuickMode(false));
 planMode.addEventListener('click', () => chooseQuickMode(true));
 
+function prepareBatch(dialog, enabled) {
+  dialog.querySelector('.save-another').hidden = !enabled;
+  dialog.querySelector('.batch-status').textContent = '';
+}
+
+function nextItem(dialog, prefix, picker, name) {
+  const field = key => dialog.querySelector('#' + prefix + '-' + key);
+  for (const key of ['name', 'note', 'tags']) field(key).value = '';
+  field('quantity').value = 1;
+  picker.reset();
+  dialog.querySelector('.batch-status').textContent = 'Сохранено — «' + name + '».';
+  field('name').focus();
+  dialog.scrollTop = 0;
+}
+
 function openQuickItem(item = null, initialName = '') {
   quickItemForm.reset();
+  prepareBatch(quickItemDialog, !item);
+  quickPhoto.reset(item?.photo);
   const availableRooms = rooms.filter(candidate => candidate.furniture.length);
   quickMode.hidden = Boolean(item) || !availableRooms.length;
   chooseQuickMode(!quickMode.hidden && welcomeScreen.hidden && !homeOpen && !plotOpen && availableRooms.includes(room));
@@ -718,20 +747,15 @@ quickItemForm.addEventListener('submit', event => {
     quickItemError.textContent = 'Количество должно быть целым числом от 1 до 999999.';
     return;
   }
-  if (!quickItemTarget && RoomoryData.summary({ rooms, quickItems }).items >= limits.itemsPerProject) {
-    quickItemError.textContent = `В проекте может быть не более ${limits.itemsPerProject} записей вещей.`;
-    return;
-  }
-  if (!planFields.hidden) {
-    const { furniture, section } = quickStorage();
-    if (!section) { quickItemError.textContent = 'Выберите место на плане.'; return; }
-    quickItemError.textContent = createStoredItem(furniture, section, item.name, quantity, item.note, item.tags);
-    if (quickItemError.textContent) return;
-    if (welcomeScreen.hidden) renderRoom();
-  } else if (quickItemTarget) Object.assign(quickItemTarget, { ...item, quantity });
-  else quickItems.push({ id: `item-${crypto.randomUUID()}`, ...item, quantity });
-  quickItemDialog.close();
+  const destination = planFields.hidden ? {} : quickStorage();
+  if (!planFields.hidden && !destination.section) { quickItemError.textContent = 'Выберите место на плане.'; return; }
+  quickItemError.textContent = writeItem(quickItemTarget, { ...item, quantity, photo: quickPhoto.value }, destination);
+  if (quickItemError.textContent) return;
+  if (destination.section && welcomeScreen.hidden) renderRoom();
+  const more = !quickItemTarget && event.submitter?.classList.contains('save-another');
+  if (!more) quickItemDialog.close();
   finishQuickItem('Вещь сохранена.');
+  if (more) nextItem(quickItemDialog, 'quick', quickPhoto, item.name);
 });
 document.querySelector('#delete-quick-item').addEventListener('click', () => {
   const item = quickItemTarget;
@@ -1053,15 +1077,44 @@ let contentTarget = null;
 let contentSection = null;
 let contentFurniture = null;
 let locationChoices = [];
-function createStoredItem(furniture, section, name, quantity, note, tags) {
-  if (section.items.length >= limits.itemsPerSection) {
+const contentPhoto = RoomoryPhotos.picker(contentDialog.querySelector('form'), document.querySelector('#content-location').closest('label'));
+
+function writeItem(target, fields, { furniture, section }, source = section) {
+  const from = source?.items ?? quickItems;
+  const to = section?.items ?? quickItems;
+  if (section && (!target || from !== to) && to.length >= limits.itemsPerSection) {
     return `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`;
   }
-  if (RoomoryData.summary({ rooms, quickItems }).items >= limits.itemsPerProject) {
+  if (!target && RoomoryData.summary({ rooms, quickItems }).items >= limits.itemsPerProject) {
     return `В проекте может быть не более ${limits.itemsPerProject} записей вещей.`;
   }
-  section.items.push({ id: `item-${crypto.randomUUID()}`, name, quantity, note, tags, icon: '▣' });
-  furniture.lastSectionId = section.id;
+  const index = target ? from.indexOf(target) : -1;
+  if (target && index < 0) return 'Запись изменилась. Откройте вещь заново.';
+  const previousSection = furniture?.lastSectionId;
+  const item = { ...(target ?? { id: 'item-' + crypto.randomUUID() }), ...fields };
+  if (!item.photo) delete item.photo;
+  if (section && !target) {
+    item.icon = '▣';
+    furniture.lastSectionId = section.id;
+  }
+  if (target) from.splice(index, 1);
+  const position = target && from === to ? index : to.length;
+  to.splice(position, 0, item);
+
+  // Try the real storage quota before closing the editor. Leave room for backup metadata.
+  if (!target || item.photo !== target.photo) {
+    try {
+      const json = JSON.stringify(projectSnapshot());
+      if (storageReadFailed || new Blob([json]).size > RoomoryData.MAX_BYTES - 4096) throw new Error();
+      localStorage.setItem(STORAGE_KEY, json);
+    } catch {
+      to.splice(position, 1);
+      if (target) from.splice(index, 0, target);
+      if (furniture && !target) furniture.lastSectionId = previousSection;
+      if (!item.photo) return 'Не удалось сохранить вещь. Проверьте свободное место в браузере.';
+      return 'Не удалось сохранить фото. Проверьте свободное место или уберите фото и повторите попытку.';
+    }
+  }
   return '';
 }
 function openContent(mode, target = null, section = null) {
@@ -1078,6 +1131,8 @@ function openContent(mode, target = null, section = null) {
   document.querySelector('#content-name').value = target?.name ?? '';
   document.querySelector('#content-name').maxLength = mode === 'section' ? 60 : 80;
   document.querySelector('#item-fields').hidden = mode === 'section';
+  prepareBatch(contentDialog, mode === 'item' && !target);
+  contentPhoto.reset(target?.photo);
   document.querySelector('#content-quantity').value = target?.quantity || 1;
   document.querySelector('#content-note').value = target?.note || '';
   document.querySelector('#content-tags').value = target?.tags?.join(', ') || '';
@@ -1151,26 +1206,18 @@ document.querySelector('#content-form').addEventListener('submit', event => {
     if (note.length > 1000) { error.textContent = 'Заметка должна быть не длиннее 1000 символов.'; return; }
     const location = locationChoices[document.querySelector('#content-location').value];
     if (!location) { error.textContent = 'Выберите место хранения.'; return; }
-    if (contentTarget) {
-      if (location.section !== contentSection && location.section.items.length >= limits.itemsPerSection) {
-        error.textContent = `В этом месте уже ${limits.itemsPerSection} записей. Выберите другое место хранения.`; return;
-      }
-      Object.assign(contentTarget, { name, quantity, note, tags });
-      if (location.section !== contentSection) {
-        contentSection.items.splice(contentSection.items.indexOf(contentTarget), 1);
-        location.section.items.push(contentTarget);
-      }
-    } else {
-      error.textContent = createStoredItem(location.furniture, location.section, name, quantity, note, tags);
-      if (error.textContent) return;
-    }
+    error.textContent = writeItem(contentTarget, { name, quantity, note, tags, photo: contentPhoto.value }, location, contentSection);
+    if (error.textContent) return;
     if (location.furniture !== contentFurniture) {
       movingId = null;
       setActiveRoom(location.room); plotOpen = false; selectedId = location.furniture.id; homeOpen = false;
       if (location.furniture.wall) { activeWall = location.furniture.wall; viewMode = 'wall'; } else viewMode = 'top';
     }
   }
-  contentDialog.close(); commit('Содержимое сохранено в этом браузере.');
+  const more = contentMode === 'item' && !contentTarget && event.submitter?.classList.contains('save-another');
+  if (!more) contentDialog.close();
+  commit('Содержимое сохранено в этом браузере.');
+  if (more) nextItem(contentDialog, 'content', contentPhoto, name);
 });
 document.querySelector('#remove-content').addEventListener('click', () => {
   if (!contentTarget) return;
@@ -1204,7 +1251,7 @@ function exportProject() {
   try {
     const project = RoomoryData.validate(projectSnapshot());
     const backup = { format: 'roomory-backup', createdAt: new Date().toISOString(), ...project };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
     if (blob.size > RoomoryData.MAX_BYTES) throw new Error('Копия превышает лимит 5 МБ. Сократите объём проекта перед экспортом.');
     const url = URL.createObjectURL(blob);
     const link = element('a'); link.href = url; link.download = `roomory-${new Date().toISOString().slice(0, 10)}.json`;
