@@ -1,5 +1,14 @@
 # Roomory
 
+> [!IMPORTANT]
+> **[Актуальная версия проекта для защиты — `design/storage-dashboard`](https://github.com/averkiyeva-nadya/Roomory/tree/design/storage-dashboard)**
+>
+> [Скачать исходники ZIP](https://github.com/averkiyeva-nadya/Roomory/archive/refs/heads/design/storage-dashboard.zip) · [Инструкция по запуску](https://github.com/averkiyeva-nadya/Roomory/tree/design/storage-dashboard#локальный-запуск-и-тесты)
+
+Ветка `main` содержит предыдущую версию. Для проверки галереи, фотографий и добавления нескольких вещей подряд используйте ветку по ссылке выше.
+
+---
+
 Roomory — интерактивная 2D-карта хранения вещей. Курсовой проект по фундаментальной информатике, МАИ. Поиск показывает постройку, этаж, комнату, мебель и отделение, а затем выделяет вещь на плане.
 
 **Версия 0.7** · [Открыть Roomory](https://averkiyeva-nadya.github.io/Roomory/) · [Открыть демо «Уютный дом»](https://averkiyeva-nadya.github.io/Roomory/?demo=cozy&view=home)
